@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StrongLifts 5×5
 
-## Getting Started
+A private StrongLifts 5×5 workout logger built with Next.js 16 and Supabase.
 
-First, run the development server:
+- **Workout screen (`/workout`):** a phone-first screen. Tick sets, adjust weights with a plate bar, switch between Workout A, Workout B and Custom, and toggle assistance lifts. The draft is kept in localStorage and synced to Supabase, so it can be picked up on another device.
+- **Training summary:** on Save, each lift gets an Increase / Same / Decrease decision. Saving is idempotent, so a double tap or retry never creates two sessions.
+- **Progress page (`/`):** the next workout and the last session, lift charts with weight-drop markers, and a history table with a session dialog.
+- Dark theme only, kg only, a single user (sign-ups are disabled).
+
+## Prerequisites
+
+- Node.js 24 and [pnpm](https://pnpm.io)
+- [Docker](https://www.docker.com) (for the local Supabase stack)
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm supabase start
+pnpm supabase status
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` with the API URL and the publishable key printed by `pnpm supabase status`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from `pnpm supabase status`>
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Generate the seed from the Convex export (`supabase/data/workouts.jsonl`) and load it:
 
-## Learn More
+```bash
+pnpm db:seed            # writes supabase/seed.sql: the local user and all sessions
+pnpm supabase db reset  # applies the migrations and supabase/seed.sql
+pnpm dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open <http://localhost:3000> and sign in with `me@example.com` / `password`. This account exists only in the local seed.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+After changing the schema, regenerate the types with `pnpm db:types`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+```bash
+pnpm test        # Vitest unit tests
+pnpm test:e2e    # Playwright (mobile and desktop); needs local Supabase running
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`pnpm test:e2e` resets the local database with `pnpm supabase db reset` before it runs, and starts `pnpm dev` if no server is running yet.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`supabase/tests/save_workout.sql` checks that `save_workout` is idempotent. Run it against the local database after a reset; the comments at the top of the file give the command.
+
+Other checks: `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build`.
+
+## Production
+
+1. Link the project and push the schema:
+
+   ```bash
+   pnpm supabase link --project-ref <project-ref>
+   pnpm supabase db push
+   ```
+
+2. Create the user in Dashboard → Authentication → Users, and copy their user id.
+3. Generate the import SQL for that user, then paste the file into the Dashboard SQL editor and run it:
+
+   ```bash
+   pnpm db:seed --user-id <user-id> --out import.sql
+   ```
+
+   The file holds real workout data. Never commit it: `import.sql` and `*.import.sql` are in `.gitignore`.
+4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on the host (for example Vercel), using the values from Dashboard → Project Settings → API.
+5. Check that sign-ups are disabled in Dashboard → Authentication → Sign In / Providers.

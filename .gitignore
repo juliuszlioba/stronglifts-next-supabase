@@ -48,3 +48,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# production import SQL (contains real workout data and a real user id)
+import.sql
+*.import.sql
