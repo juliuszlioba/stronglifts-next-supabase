@@ -49,19 +49,20 @@ export function NextWorkoutCard({
 
   return (
     <section aria-labelledby={titleId}>
-      <Card className="h-full">
-        <CardHeader className="flex min-h-7 flex-wrap items-center gap-2">
-          <CardTitle id={titleId} className="mr-auto text-lg font-semibold">
-            <span className="text-muted-foreground">Next ·</span> <span className="whitespace-nowrap">{WORKOUT_TYPE_LABEL[draft.type]}</span>
+      <Card className="h-full gap-3">
+        <CardHeader className="flex min-h-10 flex-wrap items-center gap-2">
+          <CardTitle id={titleId} className="mr-auto flex flex-col gap-0.5">
+            <span className="eyebrow">Next</span>{' '}
+            <span className="text-xl font-semibold tracking-tight whitespace-nowrap">{WORKOUT_TYPE_LABEL[draft.type]}</span>
           </CardTitle>
           {syncState === 'error' && (
             <span className="flex items-center" title="Not synced">
-              <span className="size-2 rounded-full bg-amber-400" aria-hidden />
+              <span className="size-2 rounded-full bg-warning" aria-hidden />
               <span className="sr-only">Not synced</span>
             </span>
           )}
           {inProgress && (
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/30">
+            <span className="rounded-full bg-primary/12 px-2.5 py-1 text-xs font-medium text-primary">
               Workout in progress
             </span>
           )}
@@ -80,15 +81,19 @@ export function NextWorkoutCard({
                     trigger={
                       <Button
                         variant="ghost"
-                        className="group/row h-12 w-full justify-between gap-3 px-3 text-base font-normal"
+                        className="group/row h-15 w-full justify-between gap-3 rounded-xl px-3 text-base font-normal hover:bg-muted dark:hover:bg-muted"
                       >
-                        <span className="truncate">{lift.name}</span>{' '}
-                        <span className="flex items-center gap-1.5">
-                          {adjusted && <span className="size-1.5 rounded-full bg-primary" aria-hidden />}
-                          <span className="font-semibold tabular-nums">{entry.weightKg}</span>{' '}
-                          <span className="text-sm text-muted-foreground">kg</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate">{lift.name}</span>
+                          {adjusted && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}
+                        </span>{' '}
+                        <span className="flex items-center gap-3">
+                          <span className="whitespace-nowrap">
+                            <span className="font-mono text-2xl font-semibold tracking-tight tabular-nums">{entry.weightKg}</span>{' '}
+                            <span className="text-sm font-medium text-muted-foreground">kg</span>
+                          </span>
                           <ChevronRight
-                            className="text-muted-foreground/60 transition-transform group-hover/row:translate-x-0.5"
+                            className="text-faint transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-muted-foreground"
                             aria-hidden
                           />
                         </span>
@@ -101,14 +106,14 @@ export function NextWorkoutCard({
           </ul>
         </CardContent>
         {(showStart || inProgress || canReset) && (
-          <CardFooter className="mt-auto flex-wrap gap-2">
+          <CardFooter className="mt-auto flex-wrap gap-2 pt-2">
             {(showStart || inProgress) && (
-              <Link href="/workout" className={cn(buttonVariants({ size: 'lg' }), 'w-full px-4 sm:w-auto')}>
+              <Link href="/workout" className={cn(buttonVariants({ size: 'lg' }), 'w-full px-5 text-[15px] sm:w-auto')}>
                 {inProgress ? 'Continue' : START_LABEL[draft.type]}
               </Link>
             )}
             {canReset && (
-              <Button variant="ghost" size="lg" className="w-full px-3 sm:w-auto" onClick={reset} disabled={resetting}>
+              <Button variant="ghost" size="lg" className="w-full px-3 text-[15px] text-muted-foreground sm:w-auto" onClick={reset} disabled={resetting}>
                 {resetting ? (
                   <Spinner aria-hidden role={undefined} aria-label={undefined} />
                 ) : (

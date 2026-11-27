@@ -7,12 +7,12 @@ import { cn } from '@/lib/utils'
 export function EmptyState() {
   return (
     <section aria-labelledby="welcome-title" className="md:order-last">
-      <Card className="h-full bg-linear-to-br from-primary/10 via-card to-card">
+      <Card className="h-full bg-linear-to-br from-primary/8 via-card to-card">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary/15 ring-1 ring-primary/30">
+          <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-primary/12">
             <Dumbbell className="size-5 text-primary" aria-hidden />
           </div>
-          <CardTitle id="welcome-title" className="text-lg font-semibold">
+          <CardTitle id="welcome-title" className="text-xl font-semibold tracking-tight">
             Welcome to Stronglifts
           </CardTitle>
           <CardDescription className="max-w-prose text-pretty">

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { PlateBar } from '@/components/weight/plate-bar'
 import { WEIGHT_STEPS } from '@/lib/domain/catalog'
+import { platesPerSide } from '@/lib/domain/plates'
 import { clampWeight } from '@/lib/domain/progression'
 
 function stepLabel(step: number): string {
@@ -36,14 +37,13 @@ export function AdjustWeightDialog({
   onChange: (kg: number) => void
   trigger: React.ReactElement
 }) {
-  const down = WEIGHT_STEPS.filter(s => s < 0)
-  const up = WEIGHT_STEPS.filter(s => s > 0)
+  const plates = platesPerSide(weightKg)
   const stepButton = (step: number) => (
     <Button
       key={step}
       type="button"
       variant="outline"
-      className="h-11 min-w-12 text-base tabular-nums"
+      className="h-12 font-mono text-base tabular-nums"
       onClick={() => onChange(clampWeight(weightKg + step))}
     >
       {stepLabel(step)}
@@ -60,16 +60,23 @@ export function AdjustWeightDialog({
             Adjust the weight for <strong className="font-medium text-foreground">{liftName}</strong>.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-2">{down.map(stepButton)}</div>
-          <output aria-live="polite" className="text-2xl font-semibold whitespace-nowrap tabular-nums">
-            {weightKg} kg
-          </output>
-          <div className="flex gap-2">{up.map(stepButton)}</div>
+        <output
+          aria-live="polite"
+          className="block text-center font-mono text-[56px] leading-none font-semibold tracking-tighter whitespace-nowrap tabular-nums"
+        >
+          {weightKg}
+          {/* The space lives in the small span so it stays narrow. */}
+          <span className="font-sans text-lg font-medium tracking-normal text-muted-foreground"> kg</span>
+        </output>
+        <div className="grid grid-cols-4 gap-2">{WEIGHT_STEPS.map(stepButton)}</div>
+        <div className="flex flex-col gap-2">
+          <PlateBar weightKg={weightKg} />
+          <p className="text-center font-mono text-xs text-muted-foreground tabular-nums">
+            {plates.length > 0 ? `${plates.join(' + ')} kg per side` : 'Empty bar'}
+          </p>
         </div>
-        <PlateBar weightKg={weightKg} />
         <DialogFooter>
-          <DialogClose render={<Button type="button" className="h-11 sm:min-w-24" />}>Done</DialogClose>
+          <DialogClose render={<Button type="button" size="lg" className="w-full sm:min-w-24" />}>Done</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

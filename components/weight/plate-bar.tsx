@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { PLATE_STYLE, platesPerSide } from '@/lib/domain/plates'
 
 // Light plates need dark numbers to stay legible.
-const DARK_TEXT = new Set([15, 5])
+const DARK_TEXT = new Set([15, 5, 1.25])
 
 /** One side of the bar, drawn from the centre outwards: shaft, collar, then the plates. */
 export function PlateBar({ weightKg }: { weightKg: number }) {
@@ -11,10 +11,10 @@ export function PlateBar({ weightKg }: { weightKg: number }) {
     <div
       role="img"
       aria-label={`${plates.length} plates per side`}
-      className="flex h-24 items-center overflow-x-auto rounded-lg bg-muted/40 px-3 ring-1 ring-foreground/5"
+      className="flex h-24 items-center justify-center overflow-x-auto px-3"
     >
       {/* shaft, starting at the centre of the bar */}
-      <div className="h-2 w-6 shrink-0 rounded-l-full bg-zinc-500" />
+      <div className="h-2 w-12 shrink-0 rounded-l-full bg-zinc-500" />
       {/* collar */}
       <div className="h-6 w-2 shrink-0 rounded-sm bg-zinc-400" />
       {/* sleeve with plates */}
@@ -36,9 +36,8 @@ export function PlateBar({ weightKg }: { weightKg: number }) {
             </span>
           </div>
         ))}
-        <div className="relative h-3 w-3 shrink-0" />
+        <div className="relative h-3 w-7 shrink-0" />
       </div>
-      {plates.length === 0 && <span className="ml-3 text-xs text-muted-foreground">Empty bar</span>}
     </div>
   )
 }

@@ -4,13 +4,13 @@ import { useId, useState } from 'react'
 import { DECISION_TEXT_CLASS } from '@/components/decision'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { MAIN_LIFTS, WORKOUT_TYPE_LABEL } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
+const HEAD = 'eyebrow h-9 text-faint'
 
 /** "2026-11-26" → "Nov 26", read as a local calendar date. */
 function shortDate(day: string): string {
@@ -32,35 +32,35 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
   }
 
   return (
-    <section aria-labelledby={titleId}>
-      <Card>
-        <CardHeader>
-          <CardTitle id={titleId} className="text-lg font-semibold">
-            History
-          </CardTitle>
-        </CardHeader>
-        {/* The Table component scrolls sideways inside the card, so the page never does. */}
-        <CardContent className="flex flex-col gap-3">
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+          History
+        </h2>
+        <span className="eyebrow">{history.length} sessions</span>
+      </div>
+      {/* The Table component scrolls sideways inside its wrapper, so the page never does. */}
+      <div className="flex flex-col gap-4">
           <Table className="tabular-nums">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>Date</TableHead>
-                <TableHead>Type</TableHead>
+              <TableRow className="border-line-strong hover:bg-transparent">
+                <TableHead className={HEAD}>Date</TableHead>
+                <TableHead className={HEAD}>Type</TableHead>
                 {MAIN_LIFTS.map(l => (
-                  <TableHead key={l.id} className="text-right">
+                  <TableHead key={l.id} className={cn(HEAD, 'text-right')}>
                     <abbr title={l.name} className="no-underline">
                       {l.short}
                     </abbr>
                   </TableHead>
                 ))}
-                <TableHead className="text-center">Acc</TableHead>
+                <TableHead className={cn(HEAD, 'text-center')}>Acc</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map(workout => {
                 const accDone = workout.assistance.some(a => a.setsDone > 0)
                 return (
-                  <TableRow key={workout.id} className="cursor-pointer" onClick={() => openSession(workout)}>
+                  <TableRow key={workout.id} className="h-11 cursor-pointer hover:bg-card" onClick={() => openSession(workout)}>
                     <TableCell className="py-1">
                       <Button
                         variant="ghost"
@@ -82,7 +82,7 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
                           key={l.id}
                           className={cn(
                             'text-right',
-                            entry ? cn('font-semibold', DECISION_TEXT_CLASS[entry.decision]) : 'text-muted-foreground',
+                            entry ? cn('font-mono font-semibold', DECISION_TEXT_CLASS[entry.decision]) : 'text-faint',
                           )}
                         >
                           {entry ? entry.weightKg : '–'}
@@ -90,7 +90,7 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
                       )
                     })}
                     <TableCell
-                      className={cn('text-center', accDone ? 'font-semibold text-primary' : 'text-muted-foreground')}
+                      className={cn('text-center', accDone ? 'font-semibold text-primary' : 'text-faint')}
                     >
                       {accDone ? '+' : '–'}
                     </TableCell>
@@ -104,8 +104,7 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
               Load more
             </Button>
           )}
-        </CardContent>
-      </Card>
+      </div>
       {selected && <SessionDialog workout={selected} open={open} onOpenChange={setOpen} />}
     </section>
   )

@@ -2,13 +2,12 @@
 
 import { useId, type ReactElement } from 'react'
 import { Area, AreaChart, CartesianGrid, ReferenceDot, XAxis, YAxis } from 'recharts'
-import { Card } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import type { MainLift } from '@/lib/domain/catalog'
 import { deltaKg, rangeCaption, xDomain, yAxis, type LiftPoint, type RangeKey } from '@/lib/domain/chart'
 
 const chartConfig = { weightKg: { label: 'Weight', color: 'var(--primary)' } } satisfies ChartConfig
-const DROP_COLOR = 'var(--color-red-500)'
+const DROP_COLOR = 'var(--danger)'
 
 function tickDate(t: number): string {
   return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -55,7 +54,7 @@ function LastDot(props: { cx?: number; cy?: number; index?: number; lastIndex: n
   return (
     <g key="last-dot">
       <circle cx={cx} cy={cy} r={6} fill="var(--color-weightKg)" opacity={0.2} />
-      <circle cx={cx} cy={cy} r={3.5} fill="var(--color-weightKg)" stroke="var(--card)" strokeWidth={1.5} />
+      <circle cx={cx} cy={cy} r={3.5} fill="var(--color-weightKg)" stroke="var(--background)" strokeWidth={1.5} />
     </g>
   )
 }
@@ -64,7 +63,7 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: Readonl
   const p = payload?.[0]?.payload
   if (!active || !p || p.ghost) return null
   return (
-    <div className="grid gap-0.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="grid gap-0.5 rounded-lg bg-popover px-2.5 py-1.5 text-xs shadow-xl ring-1 ring-line-strong">
       <div className="font-medium">{tooltipDate(p.t)}</div>
       <div className="text-muted-foreground tabular-nums">
         <span className="font-medium text-foreground">{p.weightKg}kg</span> · {p.setsDone}/{p.setsTotal} sets
@@ -99,92 +98,79 @@ export function LiftChartCard({
   const drops = points.flatMap((p, i) => (p.drop && i > 0 ? [{ t: p.t, above: points[i - 1].weightKg }] : []))
 
   return (
-    <section aria-labelledby={titleId} className="min-w-0">
-      <Card size="sm" className="h-full gap-3">
-        <div className="flex flex-col gap-1 px-(--card-spacing)">
-          <h3 id={titleId} className="truncate text-sm font-medium text-muted-foreground">
-            {lift.name}
-          </h3>
-          <p className="flex items-baseline gap-1 tabular-nums">
-            <span className="text-3xl leading-none font-semibold tracking-tight text-primary">{last.weightKg}</span>
-            <span className="text-sm text-muted-foreground">kg</span>
-          </p>
-          <div className="flex flex-col text-xs text-muted-foreground tabular-nums">
-            <p>
-              <span className={delta < 0 ? 'text-red-400' : delta > 0 ? 'text-foreground' : undefined}>
-                {formatDelta(delta)}
-              </span>{' '}
-              {rangeCaption(range)}
-            </p>
-            <p>
-              next <span className="font-semibold text-foreground">{nextKg}</span>kg
-            </p>
-          </div>
-        </div>
-        <div
-          role="img"
-          aria-label={`${lift.name}: ${first.weightKg} kg to ${last.weightKg} kg`}
-          className="mt-auto px-2"
+    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-1">
+      {/* No card: the text sits on the page and the graph runs the full width of its column. */}
+      <h3 id={titleId} className="truncate text-[13px] font-medium text-muted-foreground">
+        {lift.name}
+      </h3>
+      <p className="flex items-baseline gap-1 tabular-nums">
+        <span className="font-mono text-3xl leading-none font-semibold tracking-tight">{last.weightKg}</span>
+        <span className="text-sm text-muted-foreground">kg</span>
+      </p>
+      <div className="mt-1 flex flex-wrap justify-between gap-x-2 font-mono text-xs text-muted-foreground tabular-nums">
+        <p>
+          <span className={delta < 0 ? 'text-danger' : delta > 0 ? 'text-foreground' : undefined}>
+            {formatDelta(delta)}
+          </span>{' '}
+          <span className="font-sans">{rangeCaption(range)}</span>
+        </p>
+        <p>
+          next <span className="font-semibold text-foreground">{nextKg}</span>kg
+        </p>
+      </div>
+      <div role="img" aria-label={`${lift.name}: ${first.weightKg} kg to ${last.weightKg} kg`} className="mt-auto pt-3">
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[120px] w-full [&_.recharts-surface]:overflow-visible"
         >
-          <ChartContainer config={chartConfig} className="aspect-auto h-[130px] w-full">
-            <AreaChart data={data} margin={{ top: 14, right: 10, bottom: 0, left: 0 }} accessibilityLayer={false}>
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-weightKg)" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="var(--color-weightKg)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} strokeOpacity={0.5} />
-              <XAxis
-                dataKey="t"
-                type="number"
-                scale="time"
-                domain={x}
-                ticks={xTicks}
-                interval={0}
-                tickLine={false}
-                axisLine={false}
-                height={22}
-                tick={props => <XTick {...props} count={xTicks.length} />}
+          <AreaChart data={data} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-weightKg)" stopOpacity={0.24} />
+                <stop offset="100%" stopColor="var(--color-weightKg)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} strokeOpacity={0.35} />
+            <XAxis
+              dataKey="t"
+              type="number"
+              scale="time"
+              domain={x}
+              ticks={xTicks}
+              interval={0}
+              tickLine={false}
+              axisLine={false}
+              height={22}
+              tick={props => <XTick {...props} count={xTicks.length} />}
+            />
+            {/* Hidden: it still sets the scale and grid lines, but takes no width, so the graph reaches both edges. */}
+            <YAxis hide type="number" domain={y.domain} ticks={y.ticks} interval={0} />
+            <ChartTooltip
+              cursor={{ stroke: 'var(--muted-foreground)', strokeOpacity: 0.6, strokeDasharray: '3 3' }}
+              content={<PointTooltip />}
+            />
+            <Area
+              dataKey="weightKg"
+              type="stepAfter"
+              stroke="var(--color-weightKg)"
+              strokeWidth={1.75}
+              fill={`url(#${gradientId})`}
+              isAnimationActive={false}
+              dot={props => <LastDot {...props} lastIndex={points.length - 1} />}
+              activeDot={{ r: 4, fill: 'var(--color-weightKg)', stroke: 'var(--background)', strokeWidth: 1.5 }}
+            />
+            {drops.map(d => (
+              <ReferenceDot
+                key={d.t}
+                x={d.t}
+                y={d.above}
+                ifOverflow="visible"
+                shape={props => DropMarker(props) as ReactElement<SVGElement>}
               />
-              <YAxis
-                type="number"
-                domain={y.domain}
-                ticks={y.ticks}
-                interval={0}
-                tickLine={false}
-                axisLine={false}
-                width={34}
-                tickMargin={4}
-                tick={{ fontSize: 11 }}
-              />
-              <ChartTooltip
-                cursor={{ stroke: 'var(--muted-foreground)', strokeOpacity: 0.6, strokeDasharray: '3 3' }}
-                content={<PointTooltip />}
-              />
-              <Area
-                dataKey="weightKg"
-                type="stepAfter"
-                stroke="var(--color-weightKg)"
-                strokeWidth={2}
-                fill={`url(#${gradientId})`}
-                isAnimationActive={false}
-                dot={props => <LastDot {...props} lastIndex={points.length - 1} />}
-                activeDot={{ r: 4, fill: 'var(--color-weightKg)', stroke: 'var(--card)', strokeWidth: 1.5 }}
-              />
-              {drops.map(d => (
-                <ReferenceDot
-                  key={d.t}
-                  x={d.t}
-                  y={d.above}
-                  ifOverflow="visible"
-                  shape={props => DropMarker(props) as ReactElement<SVGElement>}
-                />
-              ))}
-            </AreaChart>
-          </ChartContainer>
-        </div>
-      </Card>
+            ))}
+          </AreaChart>
+        </ChartContainer>
+      </div>
     </section>
   )
 }

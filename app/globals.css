@@ -6,9 +6,14 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface-3: var(--surface-3);
+  --color-line-strong: var(--line-strong);
+  --color-faint: var(--faint);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -72,7 +77,12 @@
   --chart-3: oklch(0.648 0.2 131.684);
   --chart-4: oklch(0.532 0.157 131.589);
   --chart-5: oklch(0.453 0.124 130.933);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
+  --surface-3: oklch(0.94 0 0);
+  --line-strong: oklch(0.88 0 0);
+  --faint: oklch(0.65 0 0);
+  --warning: oklch(0.75 0.16 70);
+  --danger: oklch(0.6 0.2 27);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.648 0.2 131.684);
@@ -83,38 +93,44 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Graphite Balanced (docs/design/mockups/1c-graphite-balanced.html). The app always renders dark. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.768 0.233 130.85);
-  --primary-foreground: oklch(0.405 0.101 131.063);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.897 0.196 126.665);
+  --background: #0a0b0a;
+  --foreground: #eceeea;
+  --card: #121412;
+  --card-foreground: #eceeea;
+  --popover: #121412;
+  --popover-foreground: #eceeea;
+  --primary: #c5f23c;
+  --primary-foreground: #132000;
+  --secondary: #1a1d1a;
+  --secondary-foreground: #eceeea;
+  --muted: #1a1d1a;
+  --muted-foreground: #8b918a;
+  --accent: #1a1d1a;
+  --accent-foreground: #eceeea;
+  --destructive: #f26b5b;
+  --border: rgb(255 255 255 / 7%);
+  --input: rgb(255 255 255 / 12%);
+  --ring: #c5f23c;
+  --surface-3: #232723;
+  --line-strong: rgb(255 255 255 / 12%);
+  --faint: #5c625b;
+  --warning: #f5b83d;
+  --danger: #f26b5b;
+  --chart-1: #c5f23c;
   --chart-2: oklch(0.768 0.233 130.85);
   --chart-3: oklch(0.648 0.2 131.684);
   --chart-4: oklch(0.532 0.157 131.589);
   --chart-5: oklch(0.453 0.124 130.933);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.768 0.233 130.85);
-  --sidebar-primary-foreground: oklch(0.274 0.072 132.109);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #121412;
+  --sidebar-foreground: #eceeea;
+  --sidebar-primary: #c5f23c;
+  --sidebar-primary-foreground: #132000;
+  --sidebar-accent: #1a1d1a;
+  --sidebar-accent-foreground: #eceeea;
+  --sidebar-border: rgb(255 255 255 / 7%);
+  --sidebar-ring: #c5f23c;
 }
 
 @layer base {
@@ -127,4 +143,14 @@
   html {
     @apply font-sans;
   }
+}
+/* Small mono label above a section title: "NEXT", "LAST SESSION · THU, NOV 26". */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
 }

@@ -16,7 +16,7 @@ export function AssistanceRow({
   return (
     <li className="flex flex-col gap-3 py-4">
       <div className="flex min-h-11 items-center gap-3">
-        <p className="min-w-0 flex-1 truncate text-base">{exercise.name}</p>
+        <p className="min-w-0 flex-1 truncate text-[15px]">{exercise.name}</p>
         <TechniqueLink name={exercise.name} url={exercise.url} />
       </div>
       <div className="flex items-center gap-2">

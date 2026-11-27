@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react'
 import { LiftChartCard } from '@/components/progress/lift-chart-card'
+import { SEGMENTED_GROUP_CLASS, SEGMENTED_ITEM_CLASS } from '@/components/ui/segmented'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { MAIN_LIFTS, type MainLiftId } from '@/lib/domain/catalog'
 import { filterRange, liftSeries, type RangeKey } from '@/lib/domain/chart'
@@ -29,22 +30,22 @@ export function LiftCharts({
     .filter(c => c.points.length > 0)
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+    <section aria-labelledby={titleId} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id={titleId} className="mr-auto text-lg font-semibold">
+        <h2 id={titleId} className="mr-auto text-xl font-semibold tracking-tight">
           Lifts
         </h2>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="text-red-500" aria-hidden>
+          <span className="text-danger" aria-hidden>
             ▼
           </span>
           Weight drop
         </span>
         <ToggleGroup
           aria-label="Chart range"
-          variant="outline"
           size="sm"
-          spacing={0}
+          spacing={0.5}
+          className={SEGMENTED_GROUP_CLASS}
           value={[range]}
           onValueChange={(value: unknown[]) => {
             const next = value[0] as RangeKey | undefined
@@ -52,18 +53,18 @@ export function LiftCharts({
           }}
         >
           {RANGES.map(r => (
-            <ToggleGroupItem key={r.value} value={r.value} className="min-w-11 aria-pressed:text-primary">
+            <ToggleGroupItem key={r.value} value={r.value} className={`min-w-11 ${SEGMENTED_ITEM_CLASS}`}>
               {r.label}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </div>
       {cards.length === 0 ? (
-        <p className="rounded-xl py-10 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="py-10 text-center text-sm text-muted-foreground">
           No data in this range
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {cards.map(({ lift, points }) => (
             <LiftChartCard key={lift.id} lift={lift} points={points} range={range} nextKg={nextWeights[lift.id]} />
           ))}

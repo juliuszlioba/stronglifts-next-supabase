@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
+import { SEGMENTED_GROUP_CLASS, SEGMENTED_ITEM_CLASS } from '@/components/ui/segmented'
 import { Spinner } from '@/components/ui/spinner'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -27,8 +27,12 @@ import type { Plan } from '@/lib/domain/types'
 import { useDraftSync } from '@/lib/draft/use-draft-sync'
 import { cn } from '@/lib/utils'
 
-const PRESSED =
-  'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground'
+/** Visible labels; the full name ("Workout A") stays the accessible name. */
+const SHORT_TYPE_LABEL: Record<WorkoutType, string> = { workout_a: 'A', workout_b: 'B', workout_c: 'Custom' }
+
+/** Tonal chip; on, it turns lime-tinted. */
+const CHIP_CLASS =
+  'h-11 rounded-[10px] bg-card px-3.5 text-muted-foreground hover:bg-muted aria-pressed:bg-primary/12 aria-pressed:text-primary aria-pressed:hover:bg-primary/18'
 
 const noSubscribe = () => () => {}
 const shortDate = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -44,6 +48,8 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   const { draft, dispatch, discard, beginSave, endSave, clearAfterSave, syncState } = useDraftSync({ serverDraft, plan })
   const date = useShortDate()
   const { lifts, assistance } = visibleExercises(draft)
+  const sets = [...lifts.map(l => draft.lifts[l.id].done), ...assistance.map(a => draft.assistance[a.id])].flat()
+  const setsDone = sets.filter(Boolean).length
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
@@ -74,24 +80,29 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col">
       <div className="flex items-center gap-3">
-        <h1 className="mr-auto text-2xl font-semibold tracking-tight">
-          <span className="text-primary">{date ?? 'Today'}</span> Training
-        </h1>
+        <div className="mr-auto flex flex-col gap-0.5">
+          <h1 className="text-[26px] leading-tight font-semibold tracking-tight">
+            <span className="text-primary">{date ?? 'Today'}</span> Training
+          </h1>
+          <p className="font-mono text-[13px] text-muted-foreground tabular-nums">
+            {setsDone} of {sets.length} sets
+          </p>
+        </div>
         {syncState !== 'synced' && (
           <span
             role="img"
             aria-label="Not synced"
             title="Not synced"
-            className={cn('size-2 rounded-full', syncState === 'error' ? 'bg-amber-400' : 'bg-muted-foreground/60')}
+            className={cn('size-2 rounded-full', syncState === 'error' ? 'bg-warning' : 'bg-muted-foreground/60')}
           />
         )}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-5 flex items-center gap-2">
         <ToggleGroup
           aria-label="Workout type"
-          variant="outline"
-          spacing={0}
+          spacing={0.5}
+          className={SEGMENTED_GROUP_CLASS}
           value={[draft.type]}
           onValueChange={(value: unknown[]) => {
             // Clicking the selected item would empty the group: keep exactly one selected.
@@ -100,23 +111,26 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
           }}
         >
           {WORKOUT_TYPES.map(type => (
-            <ToggleGroupItem key={type} value={type} className={cn('h-11 px-3', PRESSED)}>
-              {WORKOUT_TYPE_LABEL[type]}
+            <ToggleGroupItem
+              key={type}
+              value={type}
+              aria-label={WORKOUT_TYPE_LABEL[type]}
+              className={cn('h-[38px]', SEGMENTED_ITEM_CLASS)}
+            >
+              {SHORT_TYPE_LABEL[type]}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <Separator orientation="vertical" className="mx-1 h-7 self-center" />
         <Toggle
-          variant="outline"
           pressed={draft.showAssistance}
           onPressedChange={show => dispatch({ kind: 'setShowAssistance', show })}
-          className={cn('h-11 px-3', PRESSED)}
+          className={cn('ml-auto', CHIP_CLASS)}
         >
           Assistance
         </Toggle>
       </div>
 
-      <ul className="mt-2 flex flex-col divide-y divide-border">
+      <ul className="mt-3 flex flex-col divide-y divide-border border-b">
         {lifts.map(lift => (
           <MainLiftRow key={lift.id} lift={lift} state={draft.lifts[lift.id]} onAction={dispatch} />
         ))}
@@ -130,9 +144,9 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         ))}
       </ul>
 
-      <div className="mt-4 flex flex-col gap-2">
-        <Button className="h-12 w-full text-base" onClick={() => setSummaryOpen(true)}>
-          Finish
+      <div className="mt-6 flex flex-col gap-1.5">
+        <Button className="h-13 w-full rounded-xl text-base" onClick={() => setSummaryOpen(true)}>
+          Finish workout
         </Button>
         <Button variant="ghost" className="h-11 w-full text-muted-foreground" onClick={() => setConfirmOpen(true)}>
           <Trash2 aria-hidden />

@@ -30,12 +30,12 @@ export function ProgressView({ history, serverDraft }: { history: WorkoutRecord[
   ) as Record<MainLiftId, number>
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-12">
       {/*
         DOM order is the phone order: Next stacks first. With no history the welcome card
         comes above Next on a phone and takes the Last session slot on desktop.
       */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-10 md:grid-cols-2 md:gap-12">
         {welcome && <EmptyState />}
         <NextWorkoutCard plan={plan} sync={sync} showStart={!welcome} />
         {last && <LastSessionCard workout={last} onChanged={onLastChanged} />}

@@ -21,8 +21,8 @@ import { summaryItems, toLocalDay, toSavePayload, type Draft, type DraftAction }
 import { cn } from '@/lib/utils'
 
 const DECISION_OPTIONS: { value: Decision; label: string; pressed: string }[] = [
-  { value: 'reduce', label: 'Decrease', pressed: 'aria-pressed:text-red-500 aria-pressed:border-red-500/60' },
-  { value: 'keep', label: 'Same', pressed: 'aria-pressed:text-amber-400 aria-pressed:border-amber-400/60' },
+  { value: 'reduce', label: 'Decrease', pressed: 'aria-pressed:text-danger aria-pressed:border-danger/60' },
+  { value: 'keep', label: 'Same', pressed: 'aria-pressed:text-warning aria-pressed:border-warning/60' },
   { value: 'increase', label: 'Increase', pressed: 'aria-pressed:text-primary aria-pressed:border-primary/60' },
 ]
 

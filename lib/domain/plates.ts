@@ -25,5 +25,6 @@ export const PLATE_STYLE: Record<number, { className: string; heightPct: number 
   10: { className: 'bg-green-500', heightPct: 76 },
   5: { className: 'bg-orange-500', heightPct: 62 },
   2.5: { className: 'bg-red-500', heightPct: 50 },
-  1.25: { className: 'bg-violet-500', heightPct: 40 },
+  // Change plates are chrome on a real bar.
+  1.25: { className: 'bg-zinc-300', heightPct: 40 },
 }
