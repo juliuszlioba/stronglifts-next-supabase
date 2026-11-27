@@ -2,8 +2,10 @@
 
 import { useMemo } from 'react'
 import { EmptyState } from '@/components/progress/empty-state'
+import { LiftCharts } from '@/components/progress/lift-charts'
 import { LastSessionCard } from '@/components/progress/last-session-card'
 import { NextWorkoutCard } from '@/components/progress/next-workout-card'
+import { MAIN_LIFTS, type MainLiftId } from '@/lib/domain/catalog'
 import { isInProgress, type Draft } from '@/lib/domain/draft'
 import { computePlan } from '@/lib/domain/progression'
 import type { WorkoutRecord } from '@/lib/domain/types'
@@ -14,6 +16,10 @@ export function ProgressView({ history, serverDraft }: { history: WorkoutRecord[
   const sync = useDraftSync({ serverDraft, plan })
   const last = history[0]
   const welcome = !last && !isInProgress(sync.draft)
+  // Same source as the Next card, so "next {w}kg" always matches it.
+  const nextWeights = Object.fromEntries(
+    MAIN_LIFTS.map(l => [l.id, sync.draft.lifts[l.id].weightKg]),
+  ) as Record<MainLiftId, number>
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,6 +32,7 @@ export function ProgressView({ history, serverDraft }: { history: WorkoutRecord[
         <NextWorkoutCard plan={plan} sync={sync} showStart={!welcome} />
         {last && <LastSessionCard workout={last} />}
       </div>
+      {last && <LiftCharts history={history} nextWeights={nextWeights} />}
     </div>
   )
 }
