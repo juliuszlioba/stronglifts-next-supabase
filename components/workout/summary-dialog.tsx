@@ -13,18 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Spinner } from '@/components/ui/spinner'
+import { DecisionPicker, SetRings, WeightFigure } from '@/components/session-rows'
 import { saveWorkout, workoutExists } from '@/lib/data/mutations'
-import { ASSISTANCE, MAIN_LIFTS, type Decision } from '@/lib/domain/catalog'
+import { ASSISTANCE, MAIN_LIFTS } from '@/lib/domain/catalog'
 import { summaryItems, toLocalDay, toSavePayload, type Draft, type DraftAction } from '@/lib/domain/draft'
-import { cn } from '@/lib/utils'
-
-const DECISION_OPTIONS: { value: Decision; label: string; pressed: string }[] = [
-  { value: 'reduce', label: 'Decrease', pressed: 'aria-pressed:text-danger aria-pressed:border-danger/60' },
-  { value: 'keep', label: 'Same', pressed: 'aria-pressed:text-warning aria-pressed:border-warning/60' },
-  { value: 'increase', label: 'Increase', pressed: 'aria-pressed:text-primary aria-pressed:border-primary/60' },
-]
 
 const nameOf = (id: string) => [...MAIN_LIFTS, ...ASSISTANCE].find(e => e.id === id)?.name ?? id
 
@@ -97,52 +90,33 @@ export function SummaryDialog({
           <DialogDescription>Review your completed exercises and sets for today&apos;s training.</DialogDescription>
         </DialogHeader>
 
-        <ul className="flex flex-col divide-y divide-border">
+        {/* Same rows as Edit last session: hairlines, the weight coloured by its decision, sets as rings. */}
+        <ul className="flex flex-col divide-y border-y">
           {items.map(item => {
             if (item.kind === 'assistance') {
               const name = nameOf(item.exerciseId)
               return (
-                <li key={item.exerciseId} className="flex items-baseline justify-between gap-3 py-3">
-                  <span className="text-base">{name}</span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {item.setsDone}/{item.setsTotal} sets
-                  </span>
+                <li key={item.exerciseId} className="flex items-center justify-between gap-3 py-3">
+                  <span className="truncate text-[15px] text-muted-foreground">{name}</span>
+                  <SetRings done={item.setsDone} total={item.setsTotal} />
                 </li>
               )
             }
             const name = nameOf(item.liftId)
             return (
-              <li key={item.liftId} className="flex flex-col gap-2 py-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-base">{name}</span>
-                  <span className="tabular-nums text-muted-foreground">
-                    <strong className="font-semibold text-foreground">{item.weightKg}</strong>kg × {item.setsDone}/
-                    {item.setsTotal} sets
-                  </span>
+              <li key={item.liftId} className="flex flex-col gap-2.5 py-4">
+                <div className="flex items-center gap-3">
+                  <span className="min-w-0 truncate text-base">{name}</span>
+                  <SetRings done={item.setsDone} total={item.setsTotal} className="mr-auto" />
+                  <WeightFigure weightKg={item.weightKg} decision={item.decision} />
                 </div>
-                <ToggleGroup
-                  aria-label={`${name} decision`}
-                  variant="outline"
-                  spacing={0}
-                  className="w-full"
-                  value={[item.decision]}
+                <DecisionPicker
+                  name={name}
+                  value={item.decision}
                   disabled={saving}
-                  onValueChange={(value: unknown[]) => {
-                    // Clicking the selected item would empty the group: keep exactly one selected.
-                    const next = value[0] as Decision | undefined
-                    if (next && next !== item.decision) dispatch({ kind: 'setDecision', liftId: item.liftId, decision: next })
-                  }}
-                >
-                  {DECISION_OPTIONS.map(opt => (
-                    <ToggleGroupItem
-                      key={opt.value}
-                      value={opt.value}
-                      className={cn('h-11 flex-1 aria-pressed:bg-muted', opt.pressed)}
-                    >
-                      {opt.label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
+                  className="w-full"
+                  onChange={decision => dispatch({ kind: 'setDecision', liftId: item.liftId, decision })}
+                />
               </li>
             )
           })}
@@ -151,14 +125,15 @@ export function SummaryDialog({
         <DialogFooter>
           <Button
             variant="outline"
-            className="h-11 sm:min-w-24"
+            size="lg"
+            className="sm:min-w-24"
             disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             Continue workout
           </Button>
           {/* aria-label keeps the name "Save" while the text reads "Saving…". */}
-          <Button className="h-11 sm:min-w-24" aria-label="Save" aria-busy={saving} disabled={saving} onClick={save}>
+          <Button size="lg" className="sm:min-w-24" aria-label="Save" aria-busy={saving} disabled={saving} onClick={save}>
             {saving ? (
               <Spinner aria-hidden role={undefined} aria-label={undefined} />
             ) : (

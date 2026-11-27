@@ -17,16 +17,11 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { DECISION_DOT_CLASS, DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
 import { EditSessionDialog } from '@/components/progress/edit-session-dialog'
+import { shortDay } from '@/components/progress/format'
 import { deleteLastWorkout } from '@/lib/data/mutations'
 import { ASSISTANCE, WORKOUT_TYPE_LABEL, getMainLift } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
-
-/** "2026-11-26" → "Thu, Nov 26", read as a local calendar date. */
-function shortDay(day: string): string {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-}
 
 export function LastSessionCard({
   workout,

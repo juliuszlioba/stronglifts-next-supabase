@@ -20,7 +20,7 @@ test('save full workout updates progress', async ({ page }) => {
   await expect(
     dlg.getByRole('group', { name: 'Barbell Row decision' }).getByRole('button', { name: 'Same' }),
   ).toHaveAttribute('aria-pressed', 'true')
-  await expect(dlg).toContainText('50kg × 5/5 sets')
+  await expect(dlg.getByRole('listitem').filter({ hasText: 'Bench Press' })).toContainText(/5\/5 sets.*50\s*kg/)
   await dlg.getByRole('button', { name: 'Save' }).dblclick() // Review Focus 2
   await expect(page.getByText('Workout saved')).toBeVisible()
   await expect(page).toHaveURL('/')

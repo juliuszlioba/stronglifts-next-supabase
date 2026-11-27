@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,66 +12,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { shortDay } from '@/components/progress/format'
+import { DecisionPicker, SetsStepper, WeightFigure } from '@/components/session-rows'
 import { AdjustWeightDialog } from '@/components/weight/adjust-weight-dialog'
 import { updateLastWorkout } from '@/lib/data/mutations'
-import { ASSISTANCE, getMainLift, type Decision, type MainLiftId } from '@/lib/domain/catalog'
+import { ASSISTANCE, WORKOUT_TYPE_LABEL, getMainLift, type MainLiftId } from '@/lib/domain/catalog'
 import { recordToExercises } from '@/lib/domain/draft'
 import { defaultDecision } from '@/lib/domain/progression'
 import type { WorkoutRecord } from '@/lib/domain/types'
-import { cn } from '@/lib/utils'
-
-const DECISION_OPTIONS: { value: Decision; label: string; pressed: string }[] = [
-  { value: 'reduce', label: 'Decrease', pressed: 'aria-pressed:text-danger aria-pressed:border-danger/60' },
-  { value: 'keep', label: 'Same', pressed: 'aria-pressed:text-warning aria-pressed:border-warning/60' },
-  { value: 'increase', label: 'Increase', pressed: 'aria-pressed:text-primary aria-pressed:border-primary/60' },
-]
-
-function SetsStepper({
-  name,
-  done,
-  total,
-  disabled,
-  onChange,
-}: {
-  name: string
-  done: number
-  total: number
-  disabled: boolean
-  onChange: (done: number) => void
-}) {
-  return (
-    <div className="flex items-center gap-1" role="group" aria-label={`${name} sets`}>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="size-9"
-        aria-label={`${name} one set fewer`}
-        disabled={disabled || done <= 0}
-        onClick={() => onChange(done - 1)}
-      >
-        <Minus aria-hidden />
-      </Button>
-      <output aria-live="polite" className="w-16 text-center tabular-nums">
-        {done}/{total} sets
-      </output>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="size-9"
-        aria-label={`${name} one set more`}
-        disabled={disabled || done >= total}
-        onClick={() => onChange(done + 1)}
-      >
-        <Plus aria-hidden />
-      </Button>
-    </div>
-  )
-}
 
 /** Mount only while open (or key it by workout id): the form starts from `workout` on mount. */
 export function EditSessionDialog({
@@ -118,115 +67,92 @@ export function EditSessionDialog({
       <DialogContent showCloseButton={!saving} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit last session</DialogTitle>
-          <DialogDescription>Correct the weights, sets and decisions you saved.</DialogDescription>
+          <DialogDescription>
+            {WORKOUT_TYPE_LABEL[workout.type]} on {shortDay(workout.day)}
+          </DialogDescription>
         </DialogHeader>
 
-        <ul className="flex flex-col divide-y divide-border">
+        {/* Mirrors the Last session list: hairline rows, each weight coloured by its decision. */}
+        <ul className="flex flex-col divide-y border-y">
           {lifts.map(entry => {
             const name = getMainLift(entry.liftId).name
             return (
-              <li key={entry.liftId} className="flex flex-col gap-2 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-base">{name}</span>
-                  <div className="flex items-center gap-2">
-                    <AdjustWeightDialog
-                      liftName={name}
-                      weightKg={entry.weightKg}
-                      onChange={kg => updateLift(entry.liftId, { weightKg: kg })}
-                      trigger={
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-9 tabular-nums"
-                          aria-label={`${name} ${entry.weightKg} kg`}
-                          disabled={saving}
-                        >
-                          <strong className="font-semibold">{entry.weightKg}</strong>
-                          <span className="text-muted-foreground">kg</span>
-                        </Button>
-                      }
-                    />
-                    <SetsStepper
-                      name={name}
-                      done={entry.setsDone}
-                      total={entry.setsTotal}
-                      disabled={saving}
-                      onChange={setsDone =>
-                        updateLift(entry.liftId, {
-                          setsDone,
-                          ...(picked.has(entry.liftId) ? {} : { decision: defaultDecision(setsDone, entry.setsTotal) }),
-                        })
-                      }
-                    />
-                  </div>
+              <li key={entry.liftId} className="flex flex-col gap-2.5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="truncate text-base">{name}</span>
+                  <AdjustWeightDialog
+                    liftName={name}
+                    weightKg={entry.weightKg}
+                    onChange={kg => updateLift(entry.liftId, { weightKg: kg })}
+                    trigger={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="-mr-2 h-10 shrink-0 gap-1.5 rounded-[10px] px-2 hover:bg-muted dark:hover:bg-muted"
+                        aria-label={`${name} ${entry.weightKg} kg`}
+                        disabled={saving}
+                      >
+                        <WeightFigure weightKg={entry.weightKg} decision={entry.decision} />
+                        <Pencil className="size-3.5 text-faint" aria-hidden />
+                      </Button>
+                    }
+                  />
                 </div>
-                <ToggleGroup
-                  aria-label={`${name} decision`}
-                  variant="outline"
-                  spacing={0}
-                  className="w-full"
-                  value={[entry.decision]}
+                {/* Stacked on phones; one line from sm, with a fixed-width stepper so the rows align. */}
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <SetsStepper
+                    name={name}
+                    done={entry.setsDone}
+                    total={entry.setsTotal}
+                    disabled={saving}
+                    className="sm:w-38"
+                    onChange={setsDone =>
+                      updateLift(entry.liftId, {
+                        setsDone,
+                        ...(picked.has(entry.liftId) ? {} : { decision: defaultDecision(setsDone, entry.setsTotal) }),
+                      })
+                    }
+                  />
+                  <DecisionPicker
+                    name={name}
+                    value={entry.decision}
+                    disabled={saving}
+                    className="w-full sm:w-auto sm:flex-1"
+                    onChange={decision => {
+                      setPicked(p => new Set(p).add(entry.liftId))
+                      updateLift(entry.liftId, { decision })
+                    }}
+                  />
+                </div>
+              </li>
+            )
+          })}
+          {assistance.map(a => {
+            const name = ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId
+            return (
+              <li key={a.exerciseId} className="flex items-center justify-between gap-3 py-3">
+                <span className="truncate text-[15px] text-muted-foreground">{name}</span>
+                <SetsStepper
+                  name={name}
+                  done={a.setsDone}
+                  total={a.setsTotal}
                   disabled={saving}
-                  onValueChange={(value: unknown[]) => {
-                    // Clicking the selected item would empty the group: keep exactly one selected.
-                    const next = value[0] as Decision | undefined
-                    if (!next || next === entry.decision) return
-                    setPicked(p => new Set(p).add(entry.liftId))
-                    updateLift(entry.liftId, { decision: next })
-                  }}
-                >
-                  {DECISION_OPTIONS.map(opt => (
-                    <ToggleGroupItem
-                      key={opt.value}
-                      value={opt.value}
-                      className={cn('h-11 flex-1 aria-pressed:bg-muted', opt.pressed)}
-                    >
-                      {opt.label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
+                  className="w-38"
+                  onChange={setsDone =>
+                    setAssistance(list => list.map(x => (x.exerciseId === a.exerciseId ? { ...x, setsDone } : x)))
+                  }
+                />
               </li>
             )
           })}
         </ul>
 
-        {assistance.length > 0 && (
-          <>
-            <Separator />
-            <ul className="flex flex-col gap-2">
-              {assistance.map(a => {
-                const name = ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId
-                return (
-                  <li key={a.exerciseId} className="flex items-center justify-between gap-3">
-                    <span className="text-sm">{name}</span>
-                    <SetsStepper
-                      name={name}
-                      done={a.setsDone}
-                      total={a.setsTotal}
-                      disabled={saving}
-                      onChange={setsDone =>
-                        setAssistance(list => list.map(x => (x.exerciseId === a.exerciseId ? { ...x, setsDone } : x)))
-                      }
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
-
         <DialogFooter>
-          <Button variant="outline" className="h-11 sm:min-w-24" disabled={saving} onClick={() => onOpenChange(false)}>
+          <Button variant="outline" size="lg" className="sm:min-w-24" disabled={saving} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           {/* aria-label keeps the name "Save changes" while the text reads "Saving…". */}
-          <Button
-            className="h-11 sm:min-w-24"
-            aria-label="Save changes"
-            aria-busy={saving}
-            disabled={saving}
-            onClick={save}
-          >
+          <Button size="lg" className="sm:min-w-28" aria-label="Save changes" aria-busy={saving} disabled={saving} onClick={save}>
             {saving && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
             {saving ? 'Saving…' : 'Save changes'}
           </Button>
