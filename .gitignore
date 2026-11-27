@@ -42,3 +42,9 @@ next-env.d.ts
 
 # brainstorm mockups
 /.superpowers/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
