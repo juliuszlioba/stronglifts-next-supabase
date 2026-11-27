@@ -14,3 +14,19 @@ test('charts per lift, range switch, drop markers', async ({ page }) => {
   await expect(page.getByText('since start').first()).toBeVisible()
   await expect(page.locator('[data-drop]').first()).toBeAttached()
 })
+
+test('clicking a lift opens its chart in a dialog; close and Escape hide it', async ({ page }) => {
+  await signIn(page)
+  const dialog = page.getByRole('dialog')
+  await page.getByRole('img', { name: /^Squat: / }).click()
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Squat' })).toBeVisible()
+  await expect(dialog.getByRole('img', { name: /^Squat: / })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toHaveCount(0)
+  // Keyboard path: the lift name is a button.
+  await page.getByRole('button', { name: 'Deadlift', exact: true }).click()
+  await expect(dialog.getByRole('heading', { name: 'Deadlift' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})

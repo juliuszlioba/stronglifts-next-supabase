@@ -12,9 +12,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { SEGMENTED_ITEM_CLASS } from '@/components/ui/segmented'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { PlateBar } from '@/components/weight/plate-bar'
+import { WELL_CLASS } from '@/components/session-rows'
 import { WEIGHT_STEPS } from '@/lib/domain/catalog'
-import { platesPerSide } from '@/lib/domain/plates'
+import { MAX_PLATE_OPTIONS, platesPerSide, type MaxPlateKg } from '@/lib/domain/plates'
+import { useMaxPlate } from '@/lib/plates/use-max-plate'
 import { clampWeight } from '@/lib/domain/progression'
 
 function stepLabel(step: number): string {
@@ -37,7 +41,8 @@ export function AdjustWeightDialog({
   onChange: (kg: number) => void
   trigger: React.ReactElement
 }) {
-  const plates = platesPerSide(weightKg)
+  const [maxPlateKg, setMaxPlateKg] = useMaxPlate()
+  const plates = platesPerSide(weightKg, maxPlateKg)
   const stepButton = (step: number) => (
     <Button
       key={step}
@@ -70,10 +75,40 @@ export function AdjustWeightDialog({
         </output>
         <div className="grid grid-cols-4 gap-2">{WEIGHT_STEPS.map(stepButton)}</div>
         <div className="flex flex-col gap-2">
-          <PlateBar weightKg={weightKg} />
-          <p className="text-center font-mono text-xs text-muted-foreground tabular-nums">
-            {plates.length > 0 ? `${plates.join(' + ')} kg per side` : 'Empty bar'}
-          </p>
+          <PlateBar plates={plates} />
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              {plates.length > 0 ? `${plates.join(' + ')} kg per side` : 'Empty bar'}
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <span aria-hidden className="text-xs text-muted-foreground">
+                Max plate
+              </span>
+              <ToggleGroup
+                aria-label="Largest plate"
+                size="sm"
+                spacing={0.5}
+                className={WELL_CLASS}
+                value={[String(maxPlateKg)]}
+                onValueChange={(next: unknown[]) => {
+                  // Clicking the selected item would empty the group: keep exactly one selected.
+                  const picked = Number(next[0]) as MaxPlateKg
+                  if (picked) setMaxPlateKg(picked)
+                }}
+              >
+                {MAX_PLATE_OPTIONS.map(kg => (
+                  <ToggleGroupItem
+                    key={kg}
+                    value={String(kg)}
+                    aria-label={`${kg} kg`}
+                    className={`min-w-11 font-mono tabular-nums ${SEGMENTED_ITEM_CLASS}`}
+                  >
+                    {kg}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+          </div>
         </div>
         <DialogFooter>
           <DialogClose render={<Button type="button" size="lg" className="w-full sm:min-w-24" />}>Done</DialogClose>
