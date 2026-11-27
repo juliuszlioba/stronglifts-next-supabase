@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { EmptyState } from '@/components/progress/empty-state'
+import { HistoryTable } from '@/components/progress/history-table'
 import { LiftCharts } from '@/components/progress/lift-charts'
 import { LastSessionCard } from '@/components/progress/last-session-card'
 import { NextWorkoutCard } from '@/components/progress/next-workout-card'
@@ -33,6 +34,7 @@ export function ProgressView({ history, serverDraft }: { history: WorkoutRecord[
         {last && <LastSessionCard workout={last} />}
       </div>
       {last && <LiftCharts history={history} nextWeights={nextWeights} />}
+      {last && <HistoryTable history={history} />}
     </div>
   )
 }
