@@ -1,0 +1,116 @@
+import type { Decision, MainLiftId } from '@/lib/domain/catalog'
+import type { WorkoutRecord } from '@/lib/domain/types'
+
+export type RangeKey = '1m' | '3m' | 'all'
+
+export interface LiftPoint {
+  day: string
+  /** Local-midnight epoch ms of `day`. */
+  t: number
+  weightKg: number
+  setsDone: number
+  setsTotal: number
+  decision: Decision
+  drop: boolean
+}
+
+const DAY_MS = 86_400_000
+const RANGE_DAYS: Record<Exclude<RangeKey, 'all'>, number> = { '1m': 30, '3m': 90 }
+const Y_STEPS = [2.5, 5, 10, 20, 25, 50, 100] as const
+const MIN_SPAN = 5
+
+/** Parses YYYY-MM-DD as a local calendar date (never UTC). */
+function parseLocalDay(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+function formatLocalDay(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/** One point per session containing the lift, oldest first. */
+export function liftSeries(history: WorkoutRecord[], liftId: MainLiftId): LiftPoint[] {
+  const sessions = [...history].sort(
+    (a, b) => a.day.localeCompare(b.day) || a.createdAt.localeCompare(b.createdAt),
+  )
+  const points: LiftPoint[] = []
+  for (const w of sessions) {
+    const entry = w.lifts.find(l => l.liftId === liftId)
+    if (!entry) continue
+    const prev = points[points.length - 1]
+    points.push({
+      day: w.day,
+      t: parseLocalDay(w.day).getTime(),
+      weightKg: entry.weightKg,
+      setsDone: entry.setsDone,
+      setsTotal: entry.setsTotal,
+      decision: entry.decision,
+      drop: prev !== undefined && entry.weightKg < prev.weightKg,
+    })
+  }
+  return points
+}
+
+/** Keeps points within 30/90 days of `latestDay` (the newest workout across all lifts). */
+export function filterRange(
+  points: LiftPoint[],
+  range: RangeKey,
+  latestDay: string | undefined,
+): LiftPoint[] {
+  if (range === 'all' || latestDay === undefined) return points
+  const cutoff = parseLocalDay(latestDay)
+  cutoff.setDate(cutoff.getDate() - RANGE_DAYS[range])
+  const from = formatLocalDay(cutoff)
+  return points.filter(p => p.day >= from)
+}
+
+/** Round y-axis domain and ticks (spec §8). */
+export function yAxis(values: number[]): { domain: [number, number]; ticks: number[] } {
+  if (values.length === 0) values = [0]
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const span = Math.max(max - min, MIN_SPAN)
+  const step = Y_STEPS.find(s => Math.ceil(span / s) <= 3) ?? Y_STEPS[Y_STEPS.length - 1]
+  let lo = Math.floor(min / step) * step
+  let hi = Math.ceil(max / step) * step
+  // Keep at least 3 round ticks. max === min pads both ends, as the spec says; a span narrower
+  // than one step after rounding (e.g. [100, 101] → [100, 102.5]) gets one more step on top.
+  if (lo === hi) {
+    lo -= step
+    hi += step
+  } else if (hi - lo < 2 * step) {
+    hi += step
+  }
+  const ticks: number[] = []
+  const count = Math.round((hi - lo) / step)
+  for (let i = 0; i <= count; i++) ticks.push(lo + i * step)
+  return { domain: [lo, hi], ticks }
+}
+
+/** Time domain for the x-axis; a single point is stretched over one day. */
+export function xDomain(points: LiftPoint[]): [number, number] {
+  if (points.length === 0) return [0, DAY_MS]
+  const first = points[0].t
+  const last = points[points.length - 1].t
+  return last > first ? [first, last] : [first, first + DAY_MS]
+}
+
+/** Last minus first weight; 0 when empty. */
+export function deltaKg(points: LiftPoint[]): number {
+  if (points.length === 0) return 0
+  return points[points.length - 1].weightKg - points[0].weightKg
+}
+
+const CAPTION: Record<RangeKey, 'past month' | 'past 3 months' | 'since start'> = {
+  '1m': 'past month',
+  '3m': 'past 3 months',
+  all: 'since start',
+}
+
+export function rangeCaption(range: RangeKey): 'past month' | 'past 3 months' | 'since start' {
+  return CAPTION[range]
+}
