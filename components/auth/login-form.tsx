@@ -8,6 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { createClient } from '@/lib/supabase/client'
 
+// Matches the 44 px buttons and lift rows: taller, softer, sitting on the muted surface.
+const INPUT = 'h-11 rounded-lg bg-muted px-3.5 text-[15px] md:text-[15px] dark:bg-muted'
+
 export function LoginForm() {
   const router = useRouter()
   const [pending, setPending] = useState(false)
@@ -33,10 +36,10 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
-      <FieldGroup>
+      <FieldGroup className="gap-5">
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" name="email" type="email" placeholder="email" autoComplete="email" required />
+          <Input id="email" name="email" type="email" autoComplete="email" required className={INPUT} />
         </Field>
         <Field>
           <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -44,13 +47,13 @@ export function LoginForm() {
             id="password"
             name="password"
             type="password"
-            placeholder="password"
             autoComplete="current-password"
             required
+            className={INPUT}
           />
         </Field>
       </FieldGroup>
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
+      <Button type="submit" size="lg" className="h-11 w-full text-[15px]" disabled={pending}>
         {pending ? (
           <>
             <Spinner aria-hidden role={undefined} aria-label={undefined} />
@@ -61,7 +64,7 @@ export function LoginForm() {
         )}
       </Button>
       {error && (
-        <p role="alert" className="text-center text-sm text-destructive">
+        <p role="alert" className="-mt-2 text-sm text-destructive">
           {error}
         </p>
       )}
