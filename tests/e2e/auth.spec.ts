@@ -13,7 +13,7 @@ test('redirects to login, signs in, signs out', async ({ page }) => {
   await page.getByPlaceholder('password').fill('password')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('link', { name: 'Start workout' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start workout', exact: true })).toBeVisible()
   await page.goto('/login')
   await expect(page).toHaveURL('/') // signed-in user bounced from /login
   await page.getByRole('button', { name: 'Sign out' }).click()
