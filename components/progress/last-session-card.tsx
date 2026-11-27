@@ -14,7 +14,7 @@ function shortDay(day: string): string {
 export function LastSessionCard({ workout }: { workout: WorkoutRecord }) {
   const titleId = useId()
   const assistance = workout.assistance
-    .map(a => `${ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId} ${a.setsDone}/${a.setsTotal}`)
+    .map(a => `${ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId} ${a.setsDone}/${a.setsTotal} sets`)
     .join(' · ')
 
   return (

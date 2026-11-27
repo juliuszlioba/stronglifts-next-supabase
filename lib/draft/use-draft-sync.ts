@@ -10,9 +10,9 @@ import { createClient } from '@/lib/supabase/client'
 export const DRAFT_KEY = 'stronglifts:draft:v1'
 export const UNPUSHED_KEY = 'stronglifts:draft:unpushed'
 
-const DEBOUNCE_MS = 800
+export const DEBOUNCE_MS = 800
 /** Retry delays after consecutive failures; the last one repeats. */
-const BACKOFF_MS = [2_000, 5_000, 15_000, 30_000]
+export const BACKOFF_MS = [2_000, 5_000, 15_000, 30_000]
 
 export type SyncState = 'synced' | 'pending' | 'error'
 
@@ -24,6 +24,10 @@ export interface DraftSync {
   dispatch: (action: DraftAction) => void
   /** Drops the draft locally and on the server, then refreshes server components. */
   discard: () => Promise<void>
+  /** Call before the save RPC: cancels pending pushes and blocks new ones until `clearAfterSave` or `endSave`. */
+  beginSave: () => void
+  /** Call when the save failed: unblocks pushes and pushes any unpushed change. */
+  endSave: () => void
   /** Drops the draft locally only; the save RPC already deleted the server row. */
   clearAfterSave: () => void
   syncState: SyncState
@@ -58,6 +62,20 @@ function writeLocal(draft: Draft | null, unpushed: boolean): void {
   }
 }
 
+const sameVersion = (a: Draft | null, b: Draft) => !!a && a.workoutId === b.workoutId && a.updatedAt === b.updatedAt
+
+/**
+ * After a push of `pushed` succeeds, clears the stored unpushed flag only if localStorage still
+ * holds exactly that version. Another instance (a newer page) may have written a newer one.
+ */
+function clearStoredFlagIfCurrent(pushed: Draft): void {
+  try {
+    if (sameVersion(readLocal().local, pushed)) localStorage.removeItem(UNPUSHED_KEY)
+  } catch {
+    // Storage unavailable.
+  }
+}
+
 export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null; plan: Plan }): DraftSync {
   const router = useRouter()
   // Render the server copy first so SSR and hydration agree; localStorage is read on mount.
@@ -75,7 +93,15 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const attemptRef = useRef(0)
   const inflightRef = useRef<Promise<void> | null>(null)
+  const inflightTokenRef = useRef<object | null>(null)
   const pullingRef = useRef(false)
+  const mountedRef = useRef(false)
+  /** True between beginSave and clearAfterSave/endSave: no pushes. */
+  const savingRef = useRef(false)
+  /** Bumped whenever the draft is dropped; pulls started before a bump are ignored. */
+  const generationRef = useRef(0)
+  /** True while discard() waits for the server delete; pulls are ignored meanwhile. */
+  const discardingRef = useRef(false)
 
   useEffect(() => {
     planRef.current = plan
@@ -86,8 +112,9 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
     timerRef.current = null
   }, [])
 
-  /** Sets the draft in memory and localStorage. `unpushed` defaults to keeping the current flag. */
-  const commit = useCallback((draft: Draft | null, unpushed = unpushedRef.current) => {
+  /** Sets the draft in memory and localStorage. */
+  const commit = useCallback((draft: Draft | null, unpushed: boolean) => {
+    if (!mountedRef.current) return
     draftRef.current = draft
     unpushedRef.current = unpushed
     writeLocal(draft, unpushed)
@@ -100,6 +127,7 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const schedule = useCallback(
     (delay: number) => {
       clearTimer()
+      if (!mountedRef.current) return
       timerRef.current = setTimeout(() => {
         timerRef.current = null
         flushRef.current()
@@ -110,34 +138,40 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
 
   const flush = useCallback(() => {
     const draft = draftRef.current
-    if (!draft || !unpushedRef.current) return
+    if (!mountedRef.current || savingRef.current || !draft || !unpushedRef.current) return
     // One push at a time; a change made meanwhile is pushed when this one settles.
     if (inflightRef.current) return
     clearTimer()
+    const token = {}
+    inflightTokenRef.current = token
     const run = (async () => {
       try {
         await pushDraft(draft)
+        clearStoredFlagIfCurrent(draft)
+        // A dead instance must not touch state, localStorage or timers.
+        if (!mountedRef.current) return
         attemptRef.current = 0
-        const current = draftRef.current
-        // Clear the flag only if no newer change happened while the push was in flight.
-        if (current && current.workoutId === draft.workoutId && current.updatedAt === draft.updatedAt) {
-          unpushedRef.current = false
-          writeLocal(current, false)
-        }
+        // Clear the in-memory flag only if no newer change happened while the push was in flight.
+        if (sameVersion(draftRef.current, draft)) unpushedRef.current = false
         setSyncState(unpushedRef.current ? 'pending' : 'synced')
       } catch {
-        if (!draftRef.current) return // discarded or saved meanwhile
+        if (!mountedRef.current || !draftRef.current) return // unmounted, discarded or saved meanwhile
         setSyncState('error')
+        if (savingRef.current) return
         const delay = BACKOFF_MS[Math.min(attemptRef.current, BACKOFF_MS.length - 1)]
         attemptRef.current += 1
         schedule(delay)
         return
       } finally {
-        inflightRef.current = null
+        if (inflightTokenRef.current === token) {
+          inflightTokenRef.current = null
+          inflightRef.current = null
+        }
       }
       if (unpushedRef.current && timerRef.current === null) flushRef.current()
     })()
-    inflightRef.current = run
+    // A synchronous throw has already settled and cleared the token: don't record it as in flight.
+    if (inflightTokenRef.current === token) inflightRef.current = run
   }, [clearTimer, schedule])
 
   useEffect(() => {
@@ -147,6 +181,7 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   /** Applies a resolveDraft result against the current local state. */
   const apply = useCallback(
     (result: { draft: Draft | null; push: boolean }) => {
+      if (!mountedRef.current) return
       if (!result.draft) {
         commit(null, false) // saved or discarded elsewhere: drop any stale local copy
         setSyncState('synced')
@@ -162,6 +197,16 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
     [commit],
   )
 
+  // Lifecycle. Declared before the reconcile effect so mountedRef is set when it runs.
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      clearTimer()
+      // No flush here: the unpushed flag in localStorage makes the next mount (or pagehide) push it.
+    }
+  }, [clearTimer])
+
   // On mount, and whenever the server copy changes (router.refresh), reconcile with localStorage.
   useEffect(() => {
     const { local, unpushed } = readLocal()
@@ -172,9 +217,12 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const pull = useCallback(async () => {
     if (pullingRef.current) return
     pullingRef.current = true
+    const generation = generationRef.current
     try {
       const { data, error } = await createClient().from('drafts').select('data').maybeSingle()
       if (error) return
+      // The draft was dropped while the request ran: the server copy may be the one just dropped.
+      if (generation !== generationRef.current || discardingRef.current) return
       const server = parseDraft(data?.data ?? null)
       // Resolve against the state as it is now, not as it was before the fetch.
       apply(resolveDraft(draftRef.current, server, unpushedRef.current))
@@ -201,11 +249,8 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
       window.removeEventListener('pagehide', onFlush)
       window.removeEventListener('online', onFlush)
       document.removeEventListener('visibilitychange', onVisibility)
-      clearTimer()
-      // Navigating away inside the debounce window: push now rather than wait for the next mount.
-      flushRef.current()
     }
-  }, [pull, clearTimer])
+  }, [pull])
 
   const dispatch = useCallback(
     (action: DraftAction) => {
@@ -219,6 +264,7 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   )
 
   const dropLocal = useCallback(() => {
+    generationRef.current += 1
     clearTimer()
     attemptRef.current = 0
     commit(null, false)
@@ -227,16 +273,34 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
 
   const discard = useCallback(async () => {
     const inflight = inflightRef.current
+    discardingRef.current = true
     dropLocal()
-    // A push still in flight would recreate the row after the delete.
-    if (inflight) await inflight
-    await deleteDraft()
+    try {
+      // A push still in flight would recreate the row after the delete.
+      if (inflight) await inflight
+      await deleteDraft()
+    } finally {
+      generationRef.current += 1
+      discardingRef.current = false
+    }
     router.refresh()
   }, [dropLocal, router])
+
+  const beginSave = useCallback(() => {
+    savingRef.current = true
+    clearTimer()
+    attemptRef.current = 0
+  }, [clearTimer])
+
+  const endSave = useCallback(() => {
+    savingRef.current = false
+    if (unpushedRef.current) schedule(0)
+  }, [schedule])
 
   const clearAfterSave = useCallback(() => {
     const inflight = inflightRef.current
     dropLocal()
+    savingRef.current = false
     // A push that lands after the save RPC would resurrect the saved draft.
     if (inflight) void inflight.then(() => deleteDraft()).catch(() => {})
   }, [dropLocal])
@@ -246,6 +310,8 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
     persisted: stored !== null,
     dispatch,
     discard,
+    beginSave,
+    endSave,
     clearAfterSave,
     syncState,
   }

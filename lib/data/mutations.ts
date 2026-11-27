@@ -6,9 +6,19 @@ import { createClient } from '@/lib/supabase/client'
 // during SSR never touches browser APIs. createBrowserClient memoises its
 // singleton, so this is cheap.
 
-/** Upserts the caller's draft; `user_id` defaults to auth.uid() and is the conflict key. */
+/**
+ * Upserts the caller's draft; `user_id` defaults to auth.uid() and is the conflict key.
+ * Skips the upsert when the draft's workout is already saved, so a late push can't bring
+ * back a draft that the save RPC just deleted.
+ */
 export async function pushDraft(draft: Draft): Promise<void> {
   const supabase = createClient()
+  const { count, error: savedError } = await supabase
+    .from('workouts')
+    .select('id', { count: 'exact', head: true })
+    .eq('id', draft.workoutId)
+  if (savedError) throw savedError
+  if ((count ?? 0) > 0) return
   const { error } = await supabase
     .from('drafts')
     .upsert({ data: draft as unknown as NonNullable<Json>, updated_at: new Date(draft.updatedAt).toISOString() })

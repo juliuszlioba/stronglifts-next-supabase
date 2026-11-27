@@ -41,7 +41,7 @@ export function NextWorkoutCard({
     try {
       await discard()
     } catch {
-      toast.error('Couldn’t reset — try again')
+      toast.error("Couldn't reset — try again")
     } finally {
       setResetting(false)
     }
