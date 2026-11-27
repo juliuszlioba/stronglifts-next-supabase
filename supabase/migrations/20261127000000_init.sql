@@ -37,7 +37,13 @@ create table public.workout_exercises (
   sets_total smallint not null check (sets_total > 0),
   decision text null check (decision in ('increase', 'keep', 'reduce')), -- null for assistance
   primary key (workout_id, exercise_id),
-  check (sets_done <= sets_total)
+  check (sets_done <= sets_total),
+  -- main lifts always carry weight + decision; assistance never does
+  check (
+    (exercise_id in ('squat', 'benchPress', 'barbellRow', 'overheadPress', 'deadlift'))
+    = (weight_kg is not null and decision is not null)
+  ),
+  check ((weight_kg is null) = (decision is null))
 );
 
 alter table public.workout_exercises enable row level security;
@@ -107,6 +113,10 @@ as $$
 declare
   v_inserted boolean;
 begin
+  if jsonb_typeof(p_exercises) is distinct from 'array' or jsonb_array_length(p_exercises) = 0 then
+    raise exception 'save_workout: p_exercises must be a non-empty array' using errcode = 'check_violation';
+  end if;
+
   insert into public.workouts (id, day, workout_type)
   values (p_id, p_day, p_type)
   on conflict (id) do nothing;
