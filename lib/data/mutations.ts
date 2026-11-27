@@ -38,3 +38,11 @@ export async function saveWorkout(payload: SavePayload): Promise<void> {
   const { error } = await supabase.rpc('save_workout', { ...payload, p_exercises: payload.p_exercises as unknown as Json })
   if (error) throw error
 }
+
+/** True when the caller already has a saved workout with this id (a save whose response was lost). */
+export async function workoutExists(id: string): Promise<boolean> {
+  const supabase = createClient()
+  const { count, error } = await supabase.from('workouts').select('id', { count: 'exact', head: true }).eq('id', id)
+  if (error) throw error
+  return (count ?? 0) > 0
+}

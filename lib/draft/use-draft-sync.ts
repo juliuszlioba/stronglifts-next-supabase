@@ -24,11 +24,19 @@ export interface DraftSync {
   dispatch: (action: DraftAction) => void
   /** Drops the draft locally and on the server, then refreshes server components. */
   discard: () => Promise<void>
-  /** Call before the save RPC: cancels pending pushes and blocks new ones until `clearAfterSave` or `endSave`. */
-  beginSave: () => void
-  /** Call when the save failed: unblocks pushes and pushes any unpushed change. */
+  /**
+   * Call before the save RPC: cancels pending pushes and blocks new ones until `clearAfterSave` or
+   * `endSave`. Resolves once any push already in flight has settled (its error is ignored), so the
+   * RPC can't land between that push's exists-check and its upsert. Await it before saving.
+   *
+   * Also marks a save as pending until `clearAfterSave` or `discard`: a failed save may have
+   * committed with its response lost, so focus pulls are skipped and the local draft is never
+   * dropped or replaced. A retry then reuses the same workout id and the idempotent RPC succeeds.
+   */
+  beginSave: () => Promise<void>
+  /** Call when the save failed: unblocks pushes and pushes any unpushed change. The save stays pending. */
   endSave: () => void
-  /** Drops the draft locally only; the save RPC already deleted the server row. */
+  /** Drops the draft locally only; the save RPC already deleted the server row. Ends the pending save. */
   clearAfterSave: () => void
   syncState: SyncState
 }
@@ -98,6 +106,8 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const mountedRef = useRef(false)
   /** True between beginSave and clearAfterSave/endSave: no pushes. */
   const savingRef = useRef(false)
+  /** True from beginSave until clearAfterSave/discard, even after a failed save: keep the local draft. */
+  const savePendingRef = useRef(false)
   /** Bumped whenever the draft is dropped; pulls started before a bump are ignored. */
   const generationRef = useRef(0)
   /** True while discard() waits for the server delete; pulls are ignored meanwhile. */
@@ -182,6 +192,8 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const apply = useCallback(
     (result: { draft: Draft | null; push: boolean }) => {
       if (!mountedRef.current) return
+      // A save may have committed with its response lost; the server copy is gone then. Keep ours.
+      if (savePendingRef.current && draftRef.current) return
       if (!result.draft) {
         commit(null, false) // saved or discarded elsewhere: drop any stale local copy
         setSyncState('synced')
@@ -215,14 +227,14 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   }, [serverDraft, apply])
 
   const pull = useCallback(async () => {
-    if (pullingRef.current) return
+    if (pullingRef.current || savePendingRef.current) return
     pullingRef.current = true
     const generation = generationRef.current
     try {
       const { data, error } = await createClient().from('drafts').select('data').maybeSingle()
       if (error) return
       // The draft was dropped while the request ran: the server copy may be the one just dropped.
-      if (generation !== generationRef.current || discardingRef.current) return
+      if (generation !== generationRef.current || discardingRef.current || savePendingRef.current) return
       const server = parseDraft(data?.data ?? null)
       // Resolve against the state as it is now, not as it was before the fetch.
       apply(resolveDraft(draftRef.current, server, unpushedRef.current))
@@ -274,6 +286,8 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const discard = useCallback(async () => {
     const inflight = inflightRef.current
     discardingRef.current = true
+    savePendingRef.current = false
+    savingRef.current = false
     dropLocal()
     try {
       // A push still in flight would recreate the row after the delete.
@@ -286,10 +300,13 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
     router.refresh()
   }, [dropLocal, router])
 
-  const beginSave = useCallback(() => {
+  const beginSave = useCallback(async () => {
     savingRef.current = true
+    savePendingRef.current = true
     clearTimer()
     attemptRef.current = 0
+    const inflight = inflightRef.current
+    if (inflight) await inflight.catch(() => {})
   }, [clearTimer])
 
   const endSave = useCallback(() => {
@@ -301,6 +318,7 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
     const inflight = inflightRef.current
     dropLocal()
     savingRef.current = false
+    savePendingRef.current = false
     // A push that lands after the save RPC would resurrect the saved draft.
     if (inflight) void inflight.then(() => deleteDraft()).catch(() => {})
   }, [dropLocal])

@@ -12,12 +12,15 @@ vi.mock('@/lib/data/mutations', () => ({
 }))
 
 // The focus pull's response is controlled per test.
-const pullResponse = vi.hoisted(() => ({ next: null as null | Promise<{ data: unknown; error: null }> }))
+const pullResponse = vi.hoisted(() => ({ next: null as null | Promise<{ data: unknown; error: null }>, calls: 0 }))
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     from: () => ({
       select: () => ({
-        maybeSingle: () => pullResponse.next ?? Promise.resolve({ data: null, error: null }),
+        maybeSingle: () => {
+          pullResponse.calls += 1
+          return pullResponse.next ?? Promise.resolve({ data: null, error: null })
+        },
       }),
     }),
   }),
@@ -49,6 +52,7 @@ beforeEach(() => {
   push.mockReset()
   vi.mocked(deleteDraft).mockClear()
   pullResponse.next = null
+  pullResponse.calls = 0
 })
 afterEach(() => {
   cleanup()
@@ -116,7 +120,9 @@ test('race 2: beginSave cancels the pending push and blocks new ones', async () 
   push.mockResolvedValue()
   const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
   act(() => result.current.dispatch(bench(52.5)))
-  act(() => result.current.beginSave())
+  act(() => {
+    void result.current.beginSave()
+  })
   act(() => window.dispatchEvent(new Event('pagehide')))
   await tick(60_000)
   expect(push).not.toHaveBeenCalled()
@@ -131,7 +137,9 @@ test('race 2: endSave after a failed save pushes the unpushed change', async () 
   push.mockResolvedValue()
   const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
   act(() => result.current.dispatch(bench(52.5)))
-  act(() => result.current.beginSave())
+  act(() => {
+    void result.current.beginSave()
+  })
   await tick(5_000)
   expect(push).not.toHaveBeenCalled()
   act(() => result.current.endSave())
@@ -173,4 +181,85 @@ test('race 3: a focus pull resolving during discard does not bring the draft bac
   deleted.resolve()
   await act(() => discarding)
   expect(result.current.persisted).toBe(false)
+})
+
+test('save race 1: after a failed save (lost response), a focus pull never drops the draft', async () => {
+  push.mockResolvedValue() // after the RPC committed, pushDraft skips the upsert and resolves
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  act(() => result.current.dispatch(bench(52.5)))
+  await tick(800)
+  const workoutId = result.current.draft.workoutId
+  await act(() => result.current.beginSave())
+  act(() => result.current.endSave()) // the client saw an error; the server has no draft any more
+  await tick()
+  act(() => window.dispatchEvent(new Event('focus')))
+  act(() => document.dispatchEvent(new Event('visibilitychange')))
+  await tick()
+  expect(pullResponse.calls).toBe(0)
+  expect(result.current.persisted).toBe(true)
+  expect(result.current.draft.workoutId).toBe(workoutId) // a retry reuses the id: the RPC is idempotent
+  expect(result.current.draft.lifts.benchPress.weightKg).toBe(52.5)
+  expect(storedDraft()?.workoutId).toBe(workoutId)
+})
+
+test('save race 1: a server copy arriving while a save is pending does not replace the local draft', async () => {
+  push.mockResolvedValue()
+  const { result, rerender } = renderHook(({ serverDraft }) => useDraftSync({ serverDraft, plan }), {
+    initialProps: { serverDraft: null as Draft | null },
+  })
+  act(() => result.current.dispatch(bench(52.5)))
+  await tick(800)
+  await act(() => result.current.beginSave())
+  act(() => result.current.endSave())
+  rerender({ serverDraft: createDraft(plan, 'other-id', Date.now() + 60_000) })
+  await tick()
+  expect(result.current.draft.lifts.benchPress.weightKg).toBe(52.5)
+  expect(result.current.draft.workoutId).not.toBe('other-id')
+})
+
+test('save race 1: clearAfterSave and discard end the pending save, so pulls resume', async () => {
+  push.mockResolvedValue()
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  act(() => result.current.dispatch(bench(52.5)))
+  await act(() => result.current.beginSave())
+  act(() => result.current.clearAfterSave())
+  act(() => window.dispatchEvent(new Event('focus')))
+  await tick()
+  expect(pullResponse.calls).toBe(1)
+
+  act(() => result.current.dispatch(bench(55)))
+  await act(() => result.current.beginSave())
+  act(() => result.current.endSave())
+  await act(() => result.current.discard())
+  act(() => window.dispatchEvent(new Event('focus')))
+  await tick()
+  expect(pullResponse.calls).toBe(2)
+})
+
+test('save race 2: beginSave resolves only after the in-flight push settles, ignoring its error', async () => {
+  const pending = deferred()
+  push.mockReturnValueOnce(pending.promise).mockResolvedValue()
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  act(() => result.current.dispatch(bench(52.5)))
+  await tick(800)
+  expect(push).toHaveBeenCalledTimes(1)
+  let settled = false
+  act(() => {
+    void result.current.beginSave().then(() => {
+      settled = true
+    })
+  })
+  await tick()
+  expect(settled).toBe(false)
+  pending.reject(new Error('offline'))
+  await tick()
+  expect(settled).toBe(true)
+  await tick(60_000)
+  expect(push).toHaveBeenCalledTimes(1) // no retry while saving
+})
+
+test('save race 2: beginSave resolves at once with no push in flight', async () => {
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  await act(() => result.current.beginSave())
+  expect(push).not.toHaveBeenCalled()
 })

@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Spinner } from '@/components/ui/spinner'
-import { saveWorkout } from '@/lib/data/mutations'
+import { saveWorkout, workoutExists } from '@/lib/data/mutations'
 import { ASSISTANCE, MAIN_LIFTS, type Decision } from '@/lib/domain/catalog'
 import { summaryItems, toLocalDay, toSavePayload, type Draft, type DraftAction } from '@/lib/domain/draft'
 import { cn } from '@/lib/utils'
@@ -41,8 +41,8 @@ export function SummaryDialog({
   onOpenChange: (open: boolean) => void
   draft: Draft
   dispatch: (a: DraftAction) => void
-  /** From useDraftSync: blocks draft pushes while the RPC runs. */
-  beginSave: () => void
+  /** From useDraftSync: blocks draft pushes while the RPC runs; resolves once an in-flight push settles. */
+  beginSave: () => Promise<void>
   /** From useDraftSync: unblocks pushes after a failed save. */
   endSave: () => void
   /** Called after a successful save, before navigating (clearAfterSave). */
@@ -58,10 +58,15 @@ export function SummaryDialog({
     if (inflightRef.current) return
     inflightRef.current = true
     setSaving(true)
-    beginSave()
+    const payload = toSavePayload(draft, toLocalDay(new Date()))
     try {
-      await saveWorkout(toSavePayload(draft, toLocalDay(new Date())))
+      // An in-flight push must settle first, or its upsert could bring the draft back after the RPC.
+      await beginSave()
+      await saveWorkout(payload)
     } catch (error) {
+      // The RPC may have committed with its response lost: if the workout exists, it saved.
+      const saved = await workoutExists(payload.p_id).catch(() => false)
+      if (saved) return finish()
       endSave()
       console.error('save_workout failed', error)
       toast.error("Couldn't save — try again")
@@ -69,6 +74,10 @@ export function SummaryDialog({
       setSaving(false)
       return
     }
+    finish()
+  }
+
+  function finish() {
     // Success: leave the guard set; the screen is going away.
     onSaved()
     toast.success('Workout saved')
