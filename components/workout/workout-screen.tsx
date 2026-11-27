@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -47,6 +47,16 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
+
+  // cacheComponents hides this page on navigation instead of unmounting it: close the dialogs
+  // when it is hidden so a later visit never reopens one.
+  useLayoutEffect(
+    () => () => {
+      setSummaryOpen(false)
+      setConfirmOpen(false)
+    },
+    [],
+  )
 
   async function confirmDiscard() {
     setDiscarding(true)

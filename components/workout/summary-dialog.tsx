@@ -78,8 +78,12 @@ export function SummaryDialog({
   }
 
   function finish() {
-    // Success: leave the guard set; the screen is going away.
+    // cacheComponents keeps this page alive (hidden) after navigating: reset everything so the
+    // next visit starts with a closed, usable dialog.
     onSaved()
+    inflightRef.current = false
+    setSaving(false)
+    onOpenChange(false)
     toast.success('Workout saved')
     router.push('/')
     router.refresh()

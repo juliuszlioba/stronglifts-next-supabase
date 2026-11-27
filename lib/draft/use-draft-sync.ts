@@ -89,8 +89,11 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   // Render the server copy first so SSR and hydration agree; localStorage is read on mount.
   const [stored, setStored] = useState<Draft | null>(serverDraft)
   const [syncState, setSyncState] = useState<SyncState>('synced')
-  // Stable id for the lazily created draft.
-  const [workoutId] = useState(() => crypto.randomUUID())
+  // Id of the unsaved fallback draft. The hook instance outlives a save (cacheComponents keeps pages
+  // alive, hidden), so the id is renewed whenever the draft is dropped: a saved or discarded id is
+  // never reused, or the next save would be taken as an idempotent retry and silently lost.
+  const [workoutId, setWorkoutId] = useState(() => crypto.randomUUID())
+  const workoutIdRef = useRef(workoutId)
 
   // updatedAt 0: a fallback is never stored; the first dispatch stamps it.
   const fallback = useMemo(() => createDraft(plan, workoutId, 0), [plan, workoutId])
@@ -125,6 +128,12 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   /** Sets the draft in memory and localStorage. */
   const commit = useCallback((draft: Draft | null, unpushed: boolean) => {
     if (!mountedRef.current) return
+    // The id about to be dropped (the old draft's, or an unsaved fallback's) may now be saved.
+    if (!draft) {
+      const fresh = crypto.randomUUID()
+      workoutIdRef.current = fresh
+      setWorkoutId(fresh)
+    }
     draftRef.current = draft
     unpushedRef.current = unpushed
     writeLocal(draft, unpushed)
@@ -192,8 +201,9 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const apply = useCallback(
     (result: { draft: Draft | null; push: boolean }) => {
       if (!mountedRef.current) return
-      // A save may have committed with its response lost; the server copy is gone then. Keep ours.
-      if (savePendingRef.current && draftRef.current) return
+      // A save may have committed with its response lost; the server copy is gone then. Keep ours,
+      // including an unsaved fallback's id, so a retry stays idempotent.
+      if (savePendingRef.current) return
       if (!result.draft) {
         commit(null, false) // saved or discarded elsewhere: drop any stale local copy
         setSyncState('synced')
@@ -267,12 +277,12 @@ export function useDraftSync({ serverDraft, plan }: { serverDraft: Draft | null;
   const dispatch = useCallback(
     (action: DraftAction) => {
       const now = Date.now()
-      const base = draftRef.current ?? createDraft(planRef.current, workoutId, now)
+      const base = draftRef.current ?? createDraft(planRef.current, workoutIdRef.current, now)
       commit(draftReducer(base, action, now), true)
       setSyncState(s => (s === 'error' ? s : 'pending'))
       schedule(DEBOUNCE_MS)
     },
-    [commit, schedule, workoutId],
+    [commit, schedule],
   )
 
   const dropLocal = useCallback(() => {

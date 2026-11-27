@@ -48,3 +48,40 @@ test('failed save keeps state', async ({ page }) => {
   await dlg.getByRole('button', { name: 'Continue workout' }).click()
   await expect(page.getByRole('button', { name: 'Squat set 1' })).toHaveAttribute('aria-pressed', 'true')
 })
+
+// cacheComponents keeps visited pages alive (hidden by <Activity>), so the workout screen and its
+// draft hook survive the save. The second workout must get a fresh id and a usable dialog.
+test('a second workout without a reload saves a second session', async ({ page }) => {
+  test.setTimeout(120_000)
+  resetDb() // the first test already added a session; count from the seed
+  await signIn(page)
+  await page.getByRole('link', { name: 'Start Workout A' }).click()
+  await expect(page).toHaveURL('/workout')
+  await page.getByRole('button', { name: 'Squat all sets' }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByRole('dialog', { name: 'Training summary' }).getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Workout saved')).toBeVisible()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('region', { name: /Next/ })).toContainText('Workout B')
+
+  // No reload: the header link brings back the preserved workout page.
+  await page.getByRole('link', { name: 'Start workout', exact: true }).click()
+  await expect(page).toHaveURL('/workout')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Workout B' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Squat set 1' })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Deadlift all sets' }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const dlg = page.getByRole('dialog', { name: 'Training summary' })
+  const save = dlg.getByRole('button', { name: 'Save' })
+  await expect(save).toBeEnabled()
+  await expect(save).toHaveText('Save')
+  await save.click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('region', { name: /Last session/ })).toContainText('Workout B')
+
+  const more = page.getByRole('button', { name: 'Load more' })
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(21)
+  while (await more.count()) await more.click()
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(67) // header + 64 seeded + 2 new
+})

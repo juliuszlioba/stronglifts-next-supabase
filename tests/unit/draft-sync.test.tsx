@@ -263,3 +263,64 @@ test('save race 2: beginSave resolves at once with no push in flight', async () 
   await act(() => result.current.beginSave())
   expect(push).not.toHaveBeenCalled()
 })
+
+// cacheComponents keeps the hook instance alive across a save, so a saved id must never come back.
+test('ids: a draft created after clearAfterSave gets a fresh workout id', async () => {
+  push.mockResolvedValue()
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  act(() => result.current.dispatch(bench(52.5)))
+  const saved = result.current.draft.workoutId
+  await act(() => result.current.beginSave())
+  act(() => result.current.clearAfterSave())
+  expect(result.current.draft.workoutId).not.toBe(saved) // the fallback too
+  act(() => result.current.dispatch(bench(55)))
+  expect(result.current.draft.workoutId).not.toBe(saved)
+  expect(storedDraft()?.workoutId).toBe(result.current.draft.workoutId)
+})
+
+test('ids: saving the untouched fallback renews its id', async () => {
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  await tick()
+  const saved = result.current.draft.workoutId
+  await act(() => result.current.beginSave())
+  act(() => result.current.clearAfterSave())
+  expect(result.current.draft.workoutId).not.toBe(saved)
+})
+
+test('ids: a draft created after discard gets a fresh workout id', async () => {
+  push.mockResolvedValue()
+  const { result } = renderHook(() => useDraftSync({ serverDraft: null, plan }))
+  act(() => result.current.dispatch(bench(52.5)))
+  const discarded = result.current.draft.workoutId
+  await act(() => result.current.discard())
+  act(() => result.current.dispatch(bench(55)))
+  expect(result.current.draft.workoutId).not.toBe(discarded)
+})
+
+test('ids: a draft dropped by a pull (saved elsewhere) is not reused', async () => {
+  const server = createDraft(plan, 'saved-elsewhere', 1_000)
+  const { result, rerender } = renderHook(({ serverDraft }) => useDraftSync({ serverDraft, plan }), {
+    initialProps: { serverDraft: server as Draft | null },
+  })
+  await tick()
+  expect(result.current.draft.workoutId).toBe('saved-elsewhere')
+  rerender({ serverDraft: null }) // router.refresh after the other device saved it
+  await tick()
+  expect(result.current.persisted).toBe(false)
+  act(() => result.current.dispatch(bench(55)))
+  expect(result.current.draft.workoutId).not.toBe('saved-elsewhere')
+})
+
+test('ids: the id stays put while a save is pending, so a retry is idempotent', async () => {
+  const { result, rerender } = renderHook(({ serverDraft }) => useDraftSync({ serverDraft, plan }), {
+    initialProps: { serverDraft: null as Draft | null },
+  })
+  await tick()
+  const id = result.current.draft.workoutId
+  await act(() => result.current.beginSave())
+  act(() => result.current.endSave())
+  rerender({ serverDraft: null })
+  act(() => window.dispatchEvent(new Event('focus')))
+  await tick()
+  expect(result.current.draft.workoutId).toBe(id)
+})
