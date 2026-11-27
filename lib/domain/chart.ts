@@ -73,8 +73,11 @@ export function yAxis(values: number[]): { domain: [number, number]; ticks: numb
   if (values.length === 0) values = [0]
   const min = Math.min(...values)
   const max = Math.max(...values)
-  const span = Math.max(max - min, MIN_SPAN)
-  const step = Y_STEPS.find(s => Math.ceil(span / s) <= 3) ?? Y_STEPS[Y_STEPS.length - 1]
+  // Count intervals *after* rounding the ends outwards, so the result never exceeds 3 intervals
+  // (4 ticks). Steps beyond the spec's list only kick in for spans over ~300 kg.
+  const intervals = (s: number) =>
+    Math.max(Math.ceil(max / s) - Math.floor(min / s), Math.ceil(MIN_SPAN / s))
+  const step = [...Y_STEPS, 200, 250, 500].find(s => intervals(s) <= 3) ?? 500
   let lo = Math.floor(min / step) * step
   let hi = Math.ceil(max / step) * step
   // Keep at least 3 round ticks. max === min pads both ends, as the spec says; a span narrower

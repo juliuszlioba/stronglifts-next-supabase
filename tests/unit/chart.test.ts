@@ -77,6 +77,14 @@ test('yAxis picks round steps', () => {
   expect(yAxis([61, 61]).ticks).toEqual([60, 62.5, 65])
   expect(yAxis([100, 101]).ticks).toEqual([100, 102.5, 105])
 })
+test('yAxis never exceeds 4 ticks after rounding outwards', () => {
+  expect(yAxis([102.5, 117.5])).toEqual({ domain: [100, 120], ticks: [100, 110, 120] })
+  for (const v of [[105, 135], [25, 85], [0, 500], [20, 115], [47.5, 52.5], [37.5, 142.5]]) {
+    const n = yAxis(v).ticks.length
+    expect(n, String(v)).toBeGreaterThanOrEqual(3)
+    expect(n, String(v)).toBeLessThanOrEqual(4)
+  }
+})
 
 test('xDomain stretches a single point over one day', () => {
   expect(xDomain([p])[1] - xDomain([p])[0]).toBe(86_400_000)
