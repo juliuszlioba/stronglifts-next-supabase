@@ -62,6 +62,11 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/";
     const redirect = NextResponse.redirect(url);
     supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    // Also carry the no-store cache headers Supabase sets alongside refreshed cookies.
+    for (const key of ["cache-control", "expires", "pragma"]) {
+      const value = supabaseResponse.headers.get(key);
+      if (value) redirect.headers.set(key, value);
+    }
     return redirect;
   }
 
