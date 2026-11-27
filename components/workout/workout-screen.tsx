@@ -20,6 +20,7 @@ import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AssistanceRow } from '@/components/workout/assistance-row'
 import { MainLiftRow } from '@/components/workout/main-lift-row'
+import { SummaryDialog } from '@/components/workout/summary-dialog'
 import { WORKOUT_TYPES, WORKOUT_TYPE_LABEL, type WorkoutType } from '@/lib/domain/catalog'
 import { visibleExercises, type Draft } from '@/lib/domain/draft'
 import type { Plan } from '@/lib/domain/types'
@@ -40,12 +41,11 @@ function useShortDate(): string | null {
 
 export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: Draft | null }) {
   const router = useRouter()
-  const { draft, dispatch, discard, syncState } = useDraftSync({ serverDraft, plan })
+  const { draft, dispatch, discard, beginSave, endSave, clearAfterSave, syncState } = useDraftSync({ serverDraft, plan })
   const date = useShortDate()
   const { lifts, assistance } = visibleExercises(draft)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [discarding, setDiscarding] = useState(false)
-  // Task 12 renders the SummaryDialog while this is true.
   const [summaryOpen, setSummaryOpen] = useState(false)
 
   async function confirmDiscard() {
@@ -148,14 +148,15 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         </DialogContent>
       </Dialog>
 
-      {/* Stub: Task 12 replaces this with <SummaryDialog/>. */}
-      <Dialog open={summaryOpen} onOpenChange={setSummaryOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Training summary</DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
+      <SummaryDialog
+        open={summaryOpen}
+        onOpenChange={setSummaryOpen}
+        draft={draft}
+        dispatch={dispatch}
+        beginSave={beginSave}
+        endSave={endSave}
+        onSaved={clearAfterSave}
+      />
     </div>
   )
 }
