@@ -4,7 +4,7 @@ A private StrongLifts 5×5 workout logger built with Next.js 16 and Supabase.
 
 - **Workout screen (`/workout`):** a phone-first screen. Tick sets, adjust weights with a plate bar, switch between Workout A, Workout B and Custom, and toggle assistance lifts. The draft is kept in localStorage and synced to Supabase, so it can be picked up on another device.
 - **Training summary:** on Save, each lift gets an Increase / Same / Decrease decision. Saving is idempotent, so a double tap or retry never creates two sessions.
-- **Progress page (`/`):** the next workout and the last session, lift charts with weight-drop markers, and a history table with a session dialog.
+- **Progress page (`/`):** the next workout and the last session, lift charts with weight-drop markers, and a history table with a session dialog. The last session can be edited (weights, sets, decisions) or deleted; the next workout is re-planned from it, and weights you set by hand are kept.
 - Dark theme only, kg only, a single user (sign-ups are disabled).
 
 ## Prerequisites
@@ -48,7 +48,7 @@ pnpm test:e2e    # Playwright (mobile and desktop); needs local Supabase running
 
 `pnpm test:e2e` resets the local database with `pnpm supabase db reset` before it runs, and starts `pnpm dev` if no server is running yet.
 
-`supabase/tests/save_workout.sql` checks that `save_workout` is idempotent. Run it against the local database after a reset; the comments at the top of the file give the command.
+`supabase/tests/save_workout.sql` checks that `save_workout` is idempotent, and `supabase/tests/edit_last_workout.sql` checks that `update_last_workout` and `delete_last_workout` refuse anything but the latest session. Run them against the local database after a reset; the comments at the top of each file give the command.
 
 Other checks: `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build`.
 

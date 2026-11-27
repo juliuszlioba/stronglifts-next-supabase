@@ -77,8 +77,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "save_workout":
+            "delete_last_workout":
+{ Args: { "p_id": string }; Returns: string
+                           },
+"save_workout":
 { Args: { "p_day": string,"p_exercises": Json,"p_id": string,"p_type": string }; Returns: string
+                           },
+"update_last_workout":
+{ Args: { "p_exercises": Json,"p_id": string }; Returns: string
                            }
           }
           Enums: {

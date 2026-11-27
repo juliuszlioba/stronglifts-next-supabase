@@ -6,6 +6,7 @@ import {
   draftReducer,
   isInProgress,
   parseDraft,
+  recordToExercises,
   resolveDraft,
   summaryItems,
   toLocalDay,
@@ -179,4 +180,36 @@ test('parseDraft keeps a valid decision override and drops unknown keys', () => 
 test('resolveDraft with nothing on either side', () => {
   expect(resolveDraft(null, null, false)).toEqual({ draft: null, push: false })
   expect(resolveDraft(null, null, true)).toEqual({ draft: null, push: false })
+})
+
+const prev: Plan = { type: 'workout_b', weights: { squat: 100, benchPress: 45, barbellRow: 50, overheadPress: 35, deadlift: 110 } }
+test('rebase follows the new plan but keeps hand-set weights', () => {
+  const edited = draftReducer(d0, { kind: 'setWeight', liftId: 'benchPress', weightKg: 60 }, 2000)
+  const d = draftReducer(edited, { kind: 'rebase', from: plan, to: prev }, 3000)
+  expect(d.type).toBe('workout_b')
+  expect(d.lifts.squat.weightKg).toBe(100)
+  expect(d.lifts.benchPress.weightKg).toBe(60)
+  expect(d.updatedAt).toBe(3000)
+})
+test('rebase keeps a type the user picked, and the type of a workout in progress', () => {
+  const picked = draftReducer(d0, { kind: 'setType', type: 'workout_c' }, 2000)
+  expect(draftReducer(picked, { kind: 'rebase', from: plan, to: prev }, 3000).type).toBe('workout_c')
+  const ticked = draftReducer(d0, { kind: 'toggleSet', exerciseId: 'squat', index: 0 }, 2000)
+  const d = draftReducer(ticked, { kind: 'rebase', from: plan, to: prev }, 3000)
+  expect(d.type).toBe('workout_a')
+  expect(d.lifts.squat).toMatchObject({ weightKg: 100, done: [true, false, false, false, false] })
+})
+test('recordToExercises drops assistance with no sets', () => {
+  expect(
+    recordToExercises({
+      lifts: [{ liftId: 'squat', weightKg: 105, setsDone: 4, setsTotal: 5, decision: 'keep' }],
+      assistance: [
+        { exerciseId: 'pullup', setsDone: 2, setsTotal: 3 },
+        { exerciseId: 'hangingKneeRaises', setsDone: 0, setsTotal: 3 },
+      ],
+    }),
+  ).toEqual([
+    { exercise_id: 'squat', weight_kg: 105, sets_done: 4, sets_total: 5, decision: 'keep' },
+    { exercise_id: 'pullup', weight_kg: null, sets_done: 2, sets_total: 3, decision: null },
+  ])
 })

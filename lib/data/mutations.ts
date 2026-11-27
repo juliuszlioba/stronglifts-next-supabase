@@ -1,5 +1,5 @@
 import type { Json } from '@/lib/database.types'
-import type { Draft, SavePayload } from '@/lib/domain/draft'
+import type { Draft, SaveExercise, SavePayload } from '@/lib/domain/draft'
 import { createClient } from '@/lib/supabase/client'
 
 // Browser-only writes. The client is created per call so importing this module
@@ -45,4 +45,18 @@ export async function workoutExists(id: string): Promise<boolean> {
   const { count, error } = await supabase.from('workouts').select('id', { count: 'exact', head: true }).eq('id', id)
   if (error) throw error
   return (count ?? 0) > 0
+}
+
+/** Replaces the exercises of the caller's latest workout. The RPC refuses any other workout. */
+export async function updateLastWorkout(id: string, exercises: SaveExercise[]): Promise<void> {
+  const supabase = createClient()
+  const { error } = await supabase.rpc('update_last_workout', { p_id: id, p_exercises: exercises as unknown as Json })
+  if (error) throw error
+}
+
+/** Deletes the caller's latest workout. The RPC refuses any other workout. */
+export async function deleteLastWorkout(id: string): Promise<void> {
+  const supabase = createClient()
+  const { error } = await supabase.rpc('delete_last_workout', { p_id: id })
+  if (error) throw error
 }

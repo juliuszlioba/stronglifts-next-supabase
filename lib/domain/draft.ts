@@ -14,7 +14,7 @@ import {
   type WorkoutType,
 } from '@/lib/domain/catalog'
 import { clampWeight, defaultDecision } from '@/lib/domain/progression'
-import type { Plan } from '@/lib/domain/types'
+import type { Plan, WorkoutRecord } from '@/lib/domain/types'
 
 export interface DraftLift {
   weightKg: number
@@ -43,6 +43,8 @@ export type DraftAction =
   | { kind: 'toggleSet'; exerciseId: ExerciseId; index: number }
   | { kind: 'toggleAllSets'; liftId: MainLiftId }
   | { kind: 'setDecision'; liftId: MainLiftId; decision: Decision }
+  /** The history behind the plan changed (last workout edited or deleted): follow the new plan. */
+  | { kind: 'rebase'; from: Plan; to: Plan }
 
 export type SummaryItem =
   | { kind: 'lift'; liftId: MainLiftId; weightKg: number; setsDone: number; setsTotal: number; decision: Decision }
@@ -131,6 +133,16 @@ export function draftReducer(draft: Draft, action: DraftAction, now: number): Dr
     }
     case 'setDecision':
       return { ...draft, lifts: updateLift(draft, action.liftId, { decision: action.decision }), updatedAt: now }
+    case 'rebase': {
+      // Weights the user set by hand stay; the rest follow the plan. The type follows the plan only
+      // when the user hadn't changed it and nothing is ticked yet, so ticked sets never disappear.
+      const lifts = { ...draft.lifts }
+      for (const lift of MAIN_LIFTS) {
+        if (!lifts[lift.id].edited) lifts[lift.id] = { ...lifts[lift.id], weightKg: clampWeight(action.to.weights[lift.id]) }
+      }
+      const type = draft.type === action.from.type && !isInProgress(draft) ? action.to.type : draft.type
+      return { ...draft, type, lifts, updatedAt: now }
+    }
   }
 }
 
@@ -173,6 +185,22 @@ export function summaryItems(draft: Draft): SummaryItem[] {
     if (setsDone > 0) items.push({ kind: 'assistance', exerciseId: a.id, setsDone, setsTotal: done.length })
   }
   return items
+}
+
+/** A saved workout's entries as `update_last_workout` exercises; assistance with no sets is dropped, as on save. */
+export function recordToExercises(record: Pick<WorkoutRecord, 'lifts' | 'assistance'>): SaveExercise[] {
+  return [
+    ...record.lifts.map(l => ({
+      exercise_id: l.liftId,
+      weight_kg: l.weightKg,
+      sets_done: l.setsDone,
+      sets_total: l.setsTotal,
+      decision: l.decision,
+    })),
+    ...record.assistance
+      .filter(a => a.setsDone > 0)
+      .map(a => ({ exercise_id: a.exerciseId, weight_kg: null, sets_done: a.setsDone, sets_total: a.setsTotal, decision: null })),
+  ]
 }
 
 export function toSavePayload(draft: Draft, day: string): SavePayload {
