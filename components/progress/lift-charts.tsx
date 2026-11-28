@@ -81,7 +81,6 @@ export function LiftCharts({
                 key={lift.id}
                 lift={lift}
                 points={points}
-                range={range}
                 nextKg={nextWeights[lift.id]}
                 selected={dialogOpen && openId === lift.id}
                 onToggle={() => openLift(lift.id)}
@@ -96,7 +95,6 @@ export function LiftCharts({
             <LiftChartCard
               lift={open.lift}
               points={open.points}
-              range={range}
               nextKg={nextWeights[open.lift.id]}
               expanded
             />

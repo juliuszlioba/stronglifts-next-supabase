@@ -101,19 +101,3 @@ export function xDomain(points: LiftPoint[]): [number, number] {
   const last = points[points.length - 1].t
   return last > first ? [first, last] : [first, first + DAY_MS]
 }
-
-/** Last minus first weight; 0 when empty. */
-export function deltaKg(points: LiftPoint[]): number {
-  if (points.length === 0) return 0
-  return points[points.length - 1].weightKg - points[0].weightKg
-}
-
-const CAPTION: Record<RangeKey, 'past month' | 'past 3 months' | 'since start'> = {
-  '1m': 'past month',
-  '3m': 'past 3 months',
-  all: 'since start',
-}
-
-export function rangeCaption(range: RangeKey): 'past month' | 'past 3 months' | 'since start' {
-  return CAPTION[range]
-}

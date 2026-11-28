@@ -6,7 +6,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceDot, XAxis, YAxis } from 'rech
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import { DialogTitle } from '@/components/ui/dialog'
 import type { MainLift } from '@/lib/domain/catalog'
-import { deltaKg, rangeCaption, xDomain, yAxis, type LiftPoint, type RangeKey } from '@/lib/domain/chart'
+import { xDomain, yAxis, type LiftPoint } from '@/lib/domain/chart'
 
 const chartConfig = { weightKg: { label: 'Weight', color: 'var(--primary)' } } satisfies ChartConfig
 const DROP_COLOR = 'var(--danger)'
@@ -30,10 +30,11 @@ function tooltipDate(t: number): string {
   return new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-function formatDelta(kg: number): string {
-  if (kg > 0) return `+${kg}kg`
-  if (kg < 0) return `−${Math.abs(kg)}kg`
-  return '0kg'
+/** How the next session's weight differs from the last one: "+2.5 kg", "−5 kg", "same weight". */
+function formatStep(kg: number): string {
+  if (kg > 0) return `+${kg} kg`
+  if (kg < 0) return `−${Math.abs(kg)} kg`
+  return 'same weight'
 }
 
 /** A chart point; `ghost` marks the copy that stretches a single session over one day. */
@@ -96,7 +97,6 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: Readonl
 export function LiftChartCard({
   lift,
   points,
-  range,
   nextKg,
   expanded = false,
   selected = false,
@@ -104,7 +104,6 @@ export function LiftChartCard({
 }: {
   lift: MainLift
   points: LiftPoint[]
-  range: RangeKey
   nextKg: number
   /** Taller view with a y-axis and more dates, shown inside the chart dialog. */
   expanded?: boolean
@@ -118,7 +117,7 @@ export function LiftChartCard({
 
   const first = points[0]
   const last = points[points.length - 1]
-  const delta = deltaKg(points)
+  const step = nextKg - last.weightKg
   const y = yAxis(points.map(p => p.weightKg))
   const x = xDomain(points)
   const xTicks = points.length > 1 ? (expanded ? spreadTicks(x, points.length >= 7 ? 7 : Math.min(points.length, 4)) : [first.t, last.t]) : [first.t]
@@ -169,17 +168,12 @@ export function LiftChartCard({
         </span>
         <span className="text-sm text-muted-foreground">kg</span>
       </p>
-      <div className="mt-1 flex flex-wrap justify-between gap-x-2 font-mono text-xs text-muted-foreground tabular-nums">
-        <p>
-          <span className={delta < 0 ? 'text-danger' : delta > 0 ? 'text-foreground' : undefined}>
-            {formatDelta(delta)}
-          </span>{' '}
-          <span className="font-sans">{rangeCaption(range)}</span>
-        </p>
-        <p>
-          next <span className="font-semibold text-foreground">{nextKg}</span>kg
-        </p>
-      </div>
+      <p className="mt-1 text-xs tabular-nums">
+        <span className={step > 0 ? 'text-primary' : step < 0 ? 'text-danger' : 'text-warning'}>
+          Next {nextKg} kg
+        </span>
+        <span className="text-muted-foreground"> · {formatStep(step)}</span>
+      </p>
       <div role="img" aria-label={`${lift.name}: ${first.weightKg} kg to ${last.weightKg} kg`} className="mt-auto pt-3">
         <ChartContainer
           config={chartConfig}

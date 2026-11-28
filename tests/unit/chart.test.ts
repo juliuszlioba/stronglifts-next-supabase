@@ -2,10 +2,8 @@ import { expect, test } from 'vitest'
 import type { MainLiftId, WorkoutType } from '@/lib/domain/catalog'
 import type { LiftEntry, WorkoutRecord } from '@/lib/domain/types'
 import {
-  deltaKg,
   filterRange,
   liftSeries,
-  rangeCaption,
   xDomain,
   yAxis,
   type LiftPoint,
@@ -88,10 +86,4 @@ test('yAxis never exceeds 4 ticks after rounding outwards', () => {
 
 test('xDomain stretches a single point over one day', () => {
   expect(xDomain([p])[1] - xDomain([p])[0]).toBe(86_400_000)
-})
-
-test('deltaKg and captions', () => {
-  expect(deltaKg(s)).toBe(-5)
-  expect(deltaKg([])).toBe(0)
-  expect(rangeCaption('3m')).toBe('past 3 months')
 })
