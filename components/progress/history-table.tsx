@@ -5,12 +5,14 @@ import { DECISION_TEXT_CLASS } from '@/components/decision'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { MAIN_LIFTS, WORKOUT_TYPE_LABEL } from '@/lib/domain/catalog'
+import { MAIN_LIFTS, WORKOUT_TYPE_LABEL, type WorkoutType } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
 const HEAD = 'eyebrow h-9 text-faint'
+/** Badge letter per type; the full name ("Workout A") stays the accessible name. */
+const TYPE_LETTER: Record<WorkoutType, string> = { workout_a: 'A', workout_b: 'B', workout_c: 'C' }
 
 /** "2026-11-26" → "Nov 26", read as a local calendar date. */
 function shortDate(day: string): string {
@@ -74,7 +76,16 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
                         {shortDate(workout.day)}
                       </Button>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{WORKOUT_TYPE_LABEL[workout.type]}</TableCell>
+                    <TableCell>
+                      <span
+                        role="img"
+                        aria-label={WORKOUT_TYPE_LABEL[workout.type]}
+                        title={WORKOUT_TYPE_LABEL[workout.type]}
+                        className="inline-flex size-6 items-center justify-center rounded-md bg-primary/12 font-mono text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20"
+                      >
+                        {TYPE_LETTER[workout.type]}
+                      </span>
+                    </TableCell>
                     {MAIN_LIFTS.map(l => {
                       const entry = workout.lifts.find(e => e.liftId === l.id)
                       return (
