@@ -3,7 +3,7 @@
  * composed side by side into docs/screenshots/<scene>.png.
  *
  * Needs the local stack with the seed loaded (`pnpm supabase db reset`) and `pnpm dev` running.
- * Usage: pnpm screenshots
+ * Usage: pnpm screenshots [scene...]   (no names shoots every scene)
  */
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -142,7 +142,8 @@ async function main(): Promise<void> {
   mkdirSync(TMP, { recursive: true })
   const browser = await chromium.launch()
   try {
-    for (const scene of scenes) {
+    const only = process.argv.slice(2)
+    for (const scene of scenes.filter(s => only.length === 0 || only.includes(s.name))) {
       const desktop = await shoot(browser, scene, 'desktop')
       const mobile = await shoot(browser, scene, 'mobile')
       await compose(browser, scene.name, desktop, mobile)

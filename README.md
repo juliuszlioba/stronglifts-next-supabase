@@ -117,7 +117,7 @@ Every screen works on desktop and on a phone.
 | `pnpm test:e2e` | Run the Playwright tests |
 | `pnpm db:seed` | Generate `supabase/seed.sql` from the Convex export |
 | `pnpm db:types` | Regenerate `lib/database.types.ts` after a schema change |
-| `pnpm screenshots` | Recapture the README screenshots (needs the seed loaded and `pnpm dev` running) |
+| `pnpm screenshots [scene...]` | Recapture the README screenshots, or only the named ones such as `login` (needs the seed loaded and `pnpm dev` running) |
 
 ## Testing
 
