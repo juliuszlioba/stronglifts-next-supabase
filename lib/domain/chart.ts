@@ -1,4 +1,4 @@
-import type { Decision, MainLiftId } from '@/lib/domain/catalog'
+import { MAIN_LIFTS, type Decision, type MainLiftId } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 
 export type RangeKey = '1m' | '3m' | 'all'
@@ -32,27 +32,58 @@ function formatLocalDay(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
-/** One point per session containing the lift, oldest first. */
-export function liftSeries(history: WorkoutRecord[], liftId: MainLiftId): LiftPoint[] {
+/**
+ * One lift's sessions, oldest first, as parallel columns: entry i is `day[i]`, `weightKg[i]` and
+ * so on. Columns rather than one object per session keep the key names out of the page payload,
+ * which carries every session the user ever logged.
+ */
+export interface LiftColumns {
+  day: string[]
+  weightKg: number[]
+  setsDone: number[]
+  setsTotal: number[]
+  decision: Decision[]
+}
+
+export type LiftLog = Record<MainLiftId, LiftColumns>
+
+function emptyColumns(): LiftColumns {
+  return { day: [], weightKg: [], setsDone: [], setsTotal: [], decision: [] }
+}
+
+/** Every session's main lift entries, without the rest of each workout. */
+export function liftLog(history: WorkoutRecord[]): LiftLog {
   const sessions = history.toSorted(
     (a, b) => a.day.localeCompare(b.day) || a.createdAt.localeCompare(b.createdAt),
   )
-  const points: LiftPoint[] = []
+  const log = Object.fromEntries(MAIN_LIFTS.map(l => [l.id, emptyColumns()])) as LiftLog
   for (const w of sessions) {
-    const entry = w.lifts.find(l => l.liftId === liftId)
-    if (!entry) continue
-    const prev = points[points.length - 1]
-    points.push({
-      day: w.day,
-      t: parseLocalDay(w.day).getTime(),
-      weightKg: entry.weightKg,
-      setsDone: entry.setsDone,
-      setsTotal: entry.setsTotal,
-      decision: entry.decision,
-      drop: prev !== undefined && entry.weightKg < prev.weightKg,
-    })
+    for (const entry of w.lifts) {
+      const c = log[entry.liftId]
+      c.day.push(w.day)
+      c.weightKg.push(entry.weightKg)
+      c.setsDone.push(entry.setsDone)
+      c.setsTotal.push(entry.setsTotal)
+      c.decision.push(entry.decision)
+    }
   }
-  return points
+  return log
+}
+
+/**
+ * Chart points for one lift, oldest first. `t` is computed here, in the browser's time zone,
+ * rather than on the server.
+ */
+export function liftSeries(c: LiftColumns): LiftPoint[] {
+  return c.day.map((day, i) => ({
+    day,
+    t: parseLocalDay(day).getTime(),
+    weightKg: c.weightKg[i],
+    setsDone: c.setsDone[i],
+    setsTotal: c.setsTotal[i],
+    decision: c.decision[i],
+    drop: i > 0 && c.weightKg[i] < c.weightKg[i - 1],
+  }))
 }
 
 /** Keeps points within 30/90 days of `latestDay` (the newest workout across all lifts). */

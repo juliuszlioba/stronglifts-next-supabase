@@ -48,6 +48,24 @@ export function computePlan(history: WorkoutRecord[]): Plan {
   return { type: nextWorkoutType(history), weights }
 }
 
+/**
+ * The fewest workouts (still newest first) that give the same plan as `history`, and still do
+ * after its newest workout is edited or removed: the newest one, then the latest earlier workout
+ * for each lift and the latest earlier A/B workout, which is all `computePlan` looks at.
+ */
+export function planHistory(history: WorkoutRecord[]): WorkoutRecord[] {
+  const [newest, ...rest] = history
+  if (!newest) return []
+  const keep = new Set<WorkoutRecord>()
+  for (const lift of MAIN_LIFTS) {
+    const w = rest.find(w => w.lifts.some(l => l.liftId === lift.id))
+    if (w) keep.add(w)
+  }
+  const ab = rest.find(w => w.type === 'workout_a' || w.type === 'workout_b')
+  if (ab) keep.add(ab)
+  return [newest, ...rest.filter(w => keep.has(w))]
+}
+
 export function defaultDecision(setsDone: number, setsTotal: number): Decision {
   return setsTotal > 0 && setsDone >= setsTotal ? 'increase' : 'keep'
 }

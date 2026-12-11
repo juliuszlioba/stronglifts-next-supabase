@@ -3,14 +3,14 @@ import { Suspense } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProgressView } from '@/components/progress/progress-view'
-import { getHistory, getServerDraft } from '@/lib/data/queries'
+import { getProgress, getServerDraft } from '@/lib/data/queries'
 
 export const metadata: Metadata = { title: 'Progress' }
 
 // Both reads touch cookies(), so they run inside the boundary.
 async function Progress() {
-  const [history, serverDraft] = await Promise.all([getHistory(), getServerDraft()])
-  return <ProgressView history={history} serverDraft={serverDraft} />
+  const [progress, serverDraft] = await Promise.all([getProgress(), getServerDraft()])
+  return <ProgressView progress={progress} serverDraft={serverDraft} />
 }
 
 function CardSkeleton({ rows }: { rows: number }) {

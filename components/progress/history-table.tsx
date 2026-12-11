@@ -1,15 +1,17 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { toast } from 'sonner'
 import { DECISION_GLYPH, DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { fetchHistoryPage } from '@/lib/data/history'
 import { MAIN_LIFTS, WORKOUT_TYPE_LABEL, type WorkoutType } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
 
-const PAGE_SIZE = 20
 const HEAD = 'eyebrow h-9 text-faint'
 /** Badge letter per type; the full name ("Workout A") stays the accessible name. */
 const TYPE_LETTER: Record<WorkoutType, string> = { workout_a: 'A', workout_b: 'B', workout_c: 'C' }
@@ -20,13 +22,32 @@ function shortDate(day: string): string {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
+export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total: number }) {
   const titleId = useId()
-  const [shown, setShown] = useState(PAGE_SIZE)
+  // Older pages fetched with "Load more". A refresh after editing or deleting the last session
+  // replaces `recent`; rows it now holds too are dropped here, so none shows twice.
+  const [older, setOlder] = useState<WorkoutRecord[]>([])
+  const [loading, setLoading] = useState(false)
   // Kept after closing so the dialog can animate out with its content.
   const [selected, setSelected] = useState<WorkoutRecord | null>(null)
   const [open, setOpen] = useState(false)
-  const rows = history.slice(0, shown)
+  const recentIds = new Set(recent.map(w => w.id))
+  const rows = [...recent, ...older.filter(w => !recentIds.has(w.id))]
+
+  async function loadMore() {
+    const last = rows[rows.length - 1]
+    if (!last || loading) return
+    setLoading(true)
+    try {
+      const page = await fetchHistoryPage(last)
+      setOlder(prev => [...prev, ...page])
+    } catch (error) {
+      console.error('loading history failed', error)
+      toast.error("Couldn't load more sessions — try again")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   function openSession(workout: WorkoutRecord) {
     setSelected(workout)
@@ -40,7 +61,7 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           History
         </h2>
-        <span className="eyebrow">{history.length} sessions</span>
+        <span className="eyebrow">{total} sessions</span>
       </div>
       {/* The Table component scrolls sideways inside its wrapper, so the page never does; the
           wrapper is focusable so keyboard users can scroll it too. */}
@@ -123,8 +144,9 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
               })}
             </TableBody>
           </Table>
-          {shown < history.length && (
-            <Button variant="outline" className="self-center" onClick={() => setShown(n => n + PAGE_SIZE)}>
+          {rows.length < total && (
+            <Button variant="outline" className="self-center" onClick={loadMore} disabled={loading}>
+              {loading && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
               Load more
             </Button>
           )}

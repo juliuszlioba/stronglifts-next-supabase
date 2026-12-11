@@ -1,13 +1,12 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react'
 import { LiftChartCard } from '@/components/progress/lift-chart-card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { SEGMENTED_GROUP_CLASS, SEGMENTED_ITEM_CLASS } from '@/components/ui/segmented'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { MAIN_LIFTS, type MainLiftId } from '@/lib/domain/catalog'
-import { filterRange, liftSeries, type RangeKey } from '@/lib/domain/chart'
-import type { WorkoutRecord } from '@/lib/domain/types'
+import { filterRange, liftSeries, type LiftLog, type RangeKey } from '@/lib/domain/chart'
 
 const RANGES: { value: RangeKey; label: string }[] = [
   { value: '1m', label: '1M' },
@@ -16,28 +15,61 @@ const RANGES: { value: RangeKey; label: string }[] = [
 ]
 
 export function LiftCharts({
-  history,
+  lifts,
+  latestDay,
   nextWeights,
 }: {
-  history: WorkoutRecord[]
+  lifts: LiftLog
+  /** The newest workout's day, across all lifts: ranges count back from it. */
+  latestDay: string
   nextWeights: Record<MainLiftId, number>
 }) {
   const titleId = useId()
   const [range, setRange] = useState<RangeKey>('3m')
+  // The toggle shows the new range at once; the charts re-render for it in the background, so a
+  // tap never waits on five charts redrawing.
+  const chartRange = useDeferredValue(range)
   // The lift stays set while the dialog animates closed, so its content doesn't vanish mid-fade.
   const [openId, setOpenId] = useState<MainLiftId | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const series = useMemo(() => MAIN_LIFTS.map(lift => ({ lift, all: liftSeries(history, lift.id) })), [history])
-  const latestDay = history[0]?.day
-  const cards = series
-    .map(({ lift, all }) => ({ lift, points: filterRange(all, range, latestDay) }))
-    .filter(c => c.points.length > 0)
+  const series = useMemo(() => MAIN_LIFTS.map(lift => ({ lift, all: liftSeries(lifts[lift.id]) })), [lifts])
   // A lift with no data in the current range has nothing to show.
+  const cards = useMemo(
+    () =>
+      series
+        .map(({ lift, all }) => ({ lift, points: filterRange(all, chartRange, latestDay) }))
+        .filter(c => c.points.length > 0),
+    [series, chartRange, latestDay],
+  )
   const open = cards.find(c => c.lift.id === openId)
-  const openLift = (id: MainLiftId) => {
+  const openLift = useCallback((id: MainLiftId) => {
     setOpenId(id)
     setDialogOpen(true)
-  }
+  }, [])
+  const selectedId = dialogOpen ? openId : null
+  // Memoised so the urgent render for a range tap (only the toggle changes) skips the charts.
+  const grid = useMemo(
+    () =>
+      cards.length === 0 ? (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          No data in this range
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          {cards.map(({ lift, points }) => (
+            <LiftChartCard
+              key={lift.id}
+              lift={lift}
+              points={points}
+              nextKg={nextWeights[lift.id]}
+              selected={selectedId === lift.id}
+              onToggle={() => openLift(lift.id)}
+            />
+          ))}
+        </div>
+      ),
+    [cards, nextWeights, selectedId, openLift],
+  )
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-5">
@@ -69,26 +101,7 @@ export function LiftCharts({
           ))}
         </ToggleGroup>
       </div>
-      {cards.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          No data in this range
-        </p>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
-            {cards.map(({ lift, points }) => (
-              <LiftChartCard
-                key={lift.id}
-                lift={lift}
-                points={points}
-                nextKg={nextWeights[lift.id]}
-                selected={dialogOpen && openId === lift.id}
-                onToggle={() => openLift(lift.id)}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      {grid}
       <Dialog open={dialogOpen && open !== undefined} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-5xl sm:p-6">
           {open && (

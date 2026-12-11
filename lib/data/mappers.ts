@@ -5,8 +5,17 @@ import type { AssistanceEntry, LiftEntry, WorkoutRecord } from '@/lib/domain/typ
 
 type Tables = Database['public']['Tables']
 
-export type WorkoutRow = Tables['workouts']['Row'] & {
-  workout_exercises: Tables['workout_exercises']['Row'][]
+/** The columns a WorkoutRecord is built from; select with this so no other column is fetched. */
+export const WORKOUT_COLUMNS =
+  'id, day, workout_type, created_at, workout_exercises(exercise_id, weight_kg, sets_done, sets_total, decision)'
+
+/** History rows sent to the browser at once, and per "Load more". */
+export const HISTORY_PAGE_SIZE = 20
+
+type ExerciseRow = Tables['workout_exercises']['Row']
+
+export type WorkoutRow = Pick<Tables['workouts']['Row'], 'id' | 'day' | 'workout_type' | 'created_at'> & {
+  workout_exercises: Pick<ExerciseRow, 'exercise_id' | 'weight_kg' | 'sets_done' | 'sets_total' | 'decision'>[]
 }
 
 /** Lifts and assistance come out in catalog order; unknown exercise ids are dropped. */

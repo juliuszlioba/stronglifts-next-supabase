@@ -13,6 +13,7 @@ import {
   defaultDecision,
   nextWeight,
   nextWorkoutType,
+  planHistory,
 } from '@/lib/domain/progression'
 
 type LiftSpec = [MainLiftId, number, LiftEntry['decision']]
@@ -84,4 +85,24 @@ test('defaultDecision', () => {
   expect(defaultDecision(5,5)).toBe('increase')
   expect(defaultDecision(4,5)).toBe('keep')
   expect(defaultDecision(0,1)).toBe('keep')
+})
+
+test('planHistory plans like the full history, also once its newest workout changes', () => {
+  // Newest first. Deadlift and overhead press were last done well before the newest session.
+  const long: WorkoutRecord[] = [
+    w('2026-12-10', 'workout_c', [['squat', 110, 'keep']]),
+    w('2026-12-08', 'workout_a', [['squat', 107.5, 'increase'], ['benchPress', 50, 'keep'], ['barbellRow', 55, 'increase']]),
+    w('2026-12-05', 'workout_a', [['squat', 105, 'increase'], ['benchPress', 47.5, 'increase'], ['barbellRow', 52.5, 'increase']]),
+    w('2026-12-03', 'workout_b', [['squat', 102.5, 'increase'], ['overheadPress', 37.5, 'reduce'], ['deadlift', 120, 'increase']]),
+    w('2026-12-01', 'workout_b', [['squat', 100, 'increase'], ['overheadPress', 35, 'increase'], ['deadlift', 115, 'increase']]),
+  ]
+  const plan = planHistory(long)
+  expect(plan.map(x => x.day)).toEqual(['2026-12-10', '2026-12-08', '2026-12-03'])
+  expect(computePlan(plan)).toEqual(computePlan(long))
+  // Last session deleted.
+  expect(computePlan(plan.slice(1))).toEqual(computePlan(long.slice(1)))
+  // Last session edited into an A workout without squat.
+  const edited = w('2026-12-10', 'workout_a', [['benchPress', 50, 'increase']])
+  expect(computePlan([edited, ...plan.slice(1)])).toEqual(computePlan([edited, ...long.slice(1)]))
+  expect(planHistory([])).toEqual([])
 })

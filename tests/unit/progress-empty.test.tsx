@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { ProgressView } from '@/components/progress/progress-view'
+import { liftLog } from '@/lib/domain/chart'
 
 vi.mock('@/lib/data/mutations', () => ({
   pushDraft: vi.fn(async () => {}),
@@ -23,7 +24,8 @@ afterEach(() => {
 
 // Review Focus 5: a brand-new account.
 test('empty history shows welcome and 20 kg plan', () => {
-  render(<ProgressView history={[]} serverDraft={null} />)
+  const empty = liftLog([])
+  render(<ProgressView progress={{ recent: [], total: 0, plan: [], lifts: empty }} serverDraft={null} />)
   expect(screen.getByRole('link', { name: 'Start Workout A' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Squat 20 kg' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Bench Press 20 kg' })).toBeVisible()

@@ -3,6 +3,7 @@ import type { MainLiftId, WorkoutType } from '@/lib/domain/catalog'
 import type { LiftEntry, WorkoutRecord } from '@/lib/domain/types'
 import {
   filterRange,
+  liftLog,
   liftSeries,
   xDomain,
   yAxis,
@@ -36,7 +37,7 @@ const history: WorkoutRecord[] = [
   w('2026-11-05', 'workout_a', [['squat', 110, 'increase']]),
   w('2026-11-03', 'workout_b', [['squat', 107.5, 'increase']]),
 ]
-const s = liftSeries(history, 'squat')
+const s = liftSeries(liftLog(history).squat)
 
 const p: LiftPoint = {
   day: '2026-11-26',
@@ -48,17 +49,23 @@ const p: LiftPoint = {
   drop: false,
 }
 
+test('liftLog keeps only lift entries, oldest first, per lift', () => {
+  const log = liftLog(history)
+  expect(log.deadlift).toEqual({ day: ['2026-11-10'], weightKg: [115], setsDone: [4], setsTotal: [5], decision: ['keep'] })
+  expect(log.barbellRow.day).toEqual([])
+  expect(log.squat.day).toEqual(['2026-11-03', '2026-11-05', '2026-11-10', '2026-11-24', '2026-11-26'])
+})
+
 test('liftSeries sorts oldest first and marks drops', () => {
   // squat days: 11-03 107.5, 11-05 110, 11-10 112.5, 11-24 100, 11-26 102.5 (passed newest first)
-  const s = liftSeries(history, 'squat')
   expect(s.map(p => p.weightKg)).toEqual([107.5, 110, 112.5, 100, 102.5])
   expect(s.map(p => p.drop)).toEqual([false, false, false, true, false])
 })
 
 test('liftSeries uses local midnight for t and skips sessions without the lift', () => {
   expect(s[0].t).toBe(new Date(2026, 10, 3).getTime())
-  expect(liftSeries(history, 'barbellRow')).toEqual([])
-  expect(liftSeries([], 'squat')).toEqual([])
+  expect(liftSeries(liftLog(history).barbellRow)).toEqual([])
+  expect(liftSeries(liftLog([]).squat)).toEqual([])
 })
 
 test('filterRange measures back from latest workout', () => {
