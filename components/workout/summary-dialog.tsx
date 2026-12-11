@@ -43,14 +43,23 @@ export function SummaryDialog({
 }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
+  // Shown inside the dialog: a toast would sit outside it, where the open modal hides it from screen readers.
+  const [error, setError] = useState<string | null>(null)
   // `disabled` only applies after a re-render; the ref stops a fast second click.
   const inflightRef = useRef(false)
   const items = summaryItems(draft)
+
+  function changeOpen(next: boolean) {
+    if (saving) return
+    setError(null)
+    onOpenChange(next)
+  }
 
   async function save() {
     if (inflightRef.current) return
     inflightRef.current = true
     setSaving(true)
+    setError(null)
     const payload = toSavePayload(draft, toLocalDay(new Date()))
     try {
       // An in-flight push must settle first, or its upsert could bring the draft back after the RPC.
@@ -62,7 +71,7 @@ export function SummaryDialog({
       if (saved) return finish()
       endSave()
       console.error('save_workout failed', error)
-      toast.error("Couldn't save — try again")
+      setError("Couldn't save — try again")
       inflightRef.current = false
       setSaving(false)
       return
@@ -83,7 +92,7 @@ export function SummaryDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={next => !saving && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent showCloseButton={!saving}>
         <DialogHeader>
           <DialogTitle>Training summary</DialogTitle>
@@ -122,24 +131,30 @@ export function SummaryDialog({
           })}
         </ul>
 
+        {error && (
+          <p role="alert" className="-mb-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
         <DialogFooter>
           <Button
             variant="outline"
             size="lg"
             className="sm:min-w-24"
             disabled={saving}
-            onClick={() => onOpenChange(false)}
+            onClick={() => changeOpen(false)}
           >
             Continue workout
           </Button>
-          {/* aria-label keeps the name "Save" while the text reads "Saving…". */}
-          <Button size="lg" className="sm:min-w-24" aria-label="Save" aria-busy={saving} disabled={saving} onClick={save}>
+          {/* The text stays "Save" so the visible label and the accessible name always match; the spinner shows progress. */}
+          <Button size="lg" className="sm:min-w-24" aria-busy={saving} disabled={saving} onClick={save}>
             {saving ? (
               <Spinner aria-hidden role={undefined} aria-label={undefined} />
             ) : (
               <CloudUpload aria-hidden />
             )}
-            {saving ? 'Saving…' : 'Save'}
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>

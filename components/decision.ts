@@ -12,6 +12,13 @@ export const DECISION_TEXT_CLASS: Record<Decision, string> = {
   reduce: 'text-danger',
 }
 
+/** A small shape that backs up the colour where there is no room for the word: up, level, down. */
+export const DECISION_GLYPH: Record<Decision, string> = {
+  increase: '▲',
+  keep: '–',
+  reduce: '▼',
+}
+
 /** A tinted pill with no outline. */
 export const DECISION_PILL_CLASS: Record<Decision, string> = {
   increase: 'bg-primary/12 text-primary',

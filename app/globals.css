@@ -95,6 +95,8 @@
 
 /* Graphite Balanced (docs/design/mockups/1c-graphite-balanced.html). The app always renders dark. */
 .dark {
+  /* Native scrollbars, form controls and autofill render dark too. */
+  color-scheme: dark;
   --background: #0a0b0a;
   --foreground: #eceeea;
   --card: #121412;
@@ -115,7 +117,8 @@
   --ring: #c5f23c;
   --surface-3: #232723;
   --line-strong: rgb(255 255 255 / 12%);
-  --faint: #5c625b;
+  /* 4.9:1 on the background, 4.6:1 on cards: small text needs 4.5:1. */
+  --faint: #7b8179;
   --warning: #f5b83d;
   --danger: #f26b5b;
   --chart-1: #c5f23c;

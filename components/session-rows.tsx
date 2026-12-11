@@ -52,8 +52,9 @@ export function SetRings({ done, total, className }: { done: number; total: numb
           key={i}
           aria-hidden
           className={cn(
-            'size-2.5 rounded-full border-[1.5px] transition-colors',
-            i < done ? 'border-primary bg-primary' : 'border-line-strong',
+            'size-2.5 rounded-full border-[1.5px] transition-colors forced-colors:forced-color-adjust-none forced-colors:border-[CanvasText]',
+            // High contrast mode drops background colours: fill done sets with a system colour so they still read as done.
+            i < done ? 'border-primary bg-primary forced-colors:bg-[CanvasText]' : 'border-line-strong',
           )}
         />
       ))}

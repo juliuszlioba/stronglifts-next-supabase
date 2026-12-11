@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { DECISION_TEXT_CLASS } from '@/components/decision'
+import { DECISION_GLYPH, DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -34,16 +34,18 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
   }
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+    // Not a named section: the table's scroll container below is the region named "History".
+    <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           History
         </h2>
         <span className="eyebrow">{history.length} sessions</span>
       </div>
-      {/* The Table component scrolls sideways inside its wrapper, so the page never does. */}
+      {/* The Table component scrolls sideways inside its wrapper, so the page never does; the
+          wrapper is focusable so keyboard users can scroll it too. */}
       <div className="flex flex-col gap-4">
-          <Table className="tabular-nums">
+          <Table className="tabular-nums" regionLabelledBy={titleId}>
             <TableHeader>
               <TableRow className="border-line-strong hover:bg-transparent">
                 <TableHead className={HEAD}>Date</TableHead>
@@ -96,7 +98,18 @@ export function HistoryTable({ history }: { history: WorkoutRecord[] }) {
                             entry ? cn('font-mono font-semibold', DECISION_TEXT_CLASS[entry.decision]) : 'text-faint',
                           )}
                         >
-                          {entry ? entry.weightKg : '–'}
+                          {entry ? (
+                            <>
+                              {entry.weightKg}
+                              {/* The colour is backed by a shape and by text, so the decision never rests on colour alone. */}
+                              <span aria-hidden className="ml-0.5 inline-block w-2 text-[9px] align-middle">
+                                {DECISION_GLYPH[entry.decision]}
+                              </span>
+                              <span className="sr-only">, {DECISION_LABEL[entry.decision]}</span>
+                            </>
+                          ) : (
+                            '–'
+                          )}
                         </TableCell>
                       )
                     })}

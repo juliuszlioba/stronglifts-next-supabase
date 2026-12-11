@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 export function EmptyState() {
   return (
-    <section aria-labelledby="welcome-title" className="md:order-last">
+    <section className="md:order-last">
       <Card className="h-full bg-linear-to-br from-primary/8 via-card to-card">
         <CardHeader>
           <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-primary/12">

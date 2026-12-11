@@ -127,7 +127,7 @@ export function LiftChartCard({
   const drops = points.flatMap((p, i) => (p.drop && i > 0 ? [{ t: p.t, above: points[i - 1].weightKg }] : []))
 
   return (
-    <section
+    <article
       aria-labelledby={titleId}
       data-expanded={expanded || undefined}
       onClick={expanded ? undefined : onToggle}
@@ -149,7 +149,7 @@ export function LiftChartCard({
             <button
               type="button"
               aria-haspopup="dialog"
-              className="inline-flex max-w-full items-center gap-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="truncate">{lift.name}</span>
               <Maximize2
@@ -238,6 +238,6 @@ export function LiftChartCard({
           </AreaChart>
         </ChartContainer>
       </div>
-    </section>
+    </article>
   )
 }

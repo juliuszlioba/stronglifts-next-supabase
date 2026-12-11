@@ -3,7 +3,6 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -52,6 +51,8 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   const setsDone = sets.filter(Boolean).length
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [discarding, setDiscarding] = useState(false)
+  // Shown inside the dialog: a toast would sit outside it, where the open modal hides it from screen readers.
+  const [discardError, setDiscardError] = useState<string | null>(null)
   const [summaryOpen, setSummaryOpen] = useState(false)
 
   // cacheComponents hides this page on navigation instead of unmounting it: close the dialogs
@@ -64,14 +65,21 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
     [],
   )
 
+  function changeConfirmOpen(open: boolean) {
+    if (discarding) return
+    setDiscardError(null)
+    setConfirmOpen(open)
+  }
+
   async function confirmDiscard() {
     setDiscarding(true)
+    setDiscardError(null)
     try {
       await discard()
       setConfirmOpen(false)
       router.push('/')
     } catch {
-      toast.error("Couldn't discard — try again")
+      setDiscardError("Couldn't discard — try again")
     } finally {
       setDiscarding(false)
     }
@@ -88,13 +96,15 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
             {setsDone} of {sets.length} sets
           </p>
         </div>
-        {syncState !== 'synced' && (
-          <span
-            role="img"
-            aria-label="Not synced"
-            title="Not synced"
-            className={cn('size-2 rounded-full', syncState === 'error' ? 'bg-warning' : 'bg-muted-foreground/60')}
-          />
+        {/* Pending and failed differ in words, not just colour. */}
+        {syncState === 'pending' && (
+          <span role="img" aria-label="Syncing" title="Syncing" className="size-2 rounded-full bg-muted-foreground/60" />
+        )}
+        {syncState === 'error' && (
+          <span className="flex items-center gap-1.5 text-xs text-warning">
+            <span className="size-2 rounded-full bg-warning" aria-hidden />
+            Not synced
+          </span>
         )}
       </div>
 
@@ -154,12 +164,17 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         </Button>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={open => !discarding && setConfirmOpen(open)}>
+      <Dialog open={confirmOpen} onOpenChange={changeConfirmOpen}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Discard this workout?</DialogTitle>
             <DialogDescription>Ticked sets and adjusted weights go back to the plan.</DialogDescription>
           </DialogHeader>
+          {discardError && (
+            <p role="alert" className="-my-2 text-sm text-destructive">
+              {discardError}
+            </p>
+          )}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" className="h-11 sm:min-w-24" disabled={discarding} />}>
               Keep

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 /** A 46 px set toggle: an empty ring while the set is still to do, solid lime once done. */
 export const SET_TOGGLE_CLASS =
-  'h-11.5 min-w-11.5 rounded-full border-[1.5px] border-line-strong font-mono text-base font-semibold tabular-nums text-muted-foreground transition-[background-color,border-color,color,transform] hover:border-muted-foreground hover:bg-muted active:scale-94 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90'
+  'h-11.5 min-w-11.5 rounded-full border-[1.5px] border-line-strong font-mono text-base font-semibold tabular-nums text-muted-foreground transition-[background-color,border-color,color,transform] hover:border-muted-foreground hover:bg-muted motion-safe:active:scale-94 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90'
 
 /** The "all sets" toggle: quiet text until every set is done. */
 export const ALL_SETS_CLASS = 'ml-auto rounded-[10px] border-transparent px-3 text-[13px] text-faint hover:border-transparent'
@@ -22,7 +22,7 @@ export function TechniqueLink({ name, url }: { name: string; url: string }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`${name} technique`}
-      className="-my-2 flex size-11 shrink-0 items-center justify-center rounded-md text-faint outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="-my-2 flex size-11 shrink-0 items-center justify-center rounded-md text-faint outline-hidden hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Info className="size-4" aria-hidden />
     </a>

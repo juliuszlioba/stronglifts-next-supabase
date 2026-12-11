@@ -1,8 +1,11 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { WorkoutScreen } from '@/components/workout/workout-screen'
 import { getHistory, getServerDraft } from '@/lib/data/queries'
 import { computePlan } from '@/lib/domain/progression'
+
+export const metadata: Metadata = { title: 'Workout' }
 
 // Both reads touch cookies(), so they run inside the boundary.
 async function Workout() {

@@ -42,6 +42,7 @@ export function AdjustWeightDialog({
   trigger: React.ReactElement
 }) {
   const [maxPlateKg, setMaxPlateKg] = useMaxPlate()
+  const maxPlateLabelId = React.useId()
   const plates = platesPerSide(weightKg, maxPlateKg)
   const stepButton = (step: number) => (
     <Button
@@ -81,11 +82,12 @@ export function AdjustWeightDialog({
               {plates.length > 0 ? `${plates.join(' + ')} kg per side` : 'Empty bar'}
             </p>
             <div className="flex shrink-0 items-center gap-2">
-              <span aria-hidden className="text-xs text-muted-foreground">
+              {/* The visible text names the group, so the accessible name matches what is on screen. */}
+              <span id={maxPlateLabelId} className="text-xs text-muted-foreground">
                 Max plate
               </span>
               <ToggleGroup
-                aria-label="Largest plate"
+                aria-labelledby={maxPlateLabelId}
                 size="sm"
                 spacing={0.5}
                 className={WELL_CLASS}

@@ -5,8 +5,8 @@ test('charts per lift, range switch, drop markers', async ({ page }) => {
   await signIn(page)
   await expect(page.getByRole('img', { name: /^Squat: .* kg to 102.5 kg$/ })).toBeVisible()
   await expect(page.getByRole('img', { name: /kg to/ })).toHaveCount(5)
-  // The card (a region named after the lift) holds the figure and its visible text.
-  await expect(page.getByRole('region', { name: 'Deadlift', exact: true })).toContainText('Next 115 kg · same weight')
+  // The card (an article named after the lift) holds the figure and its visible text.
+  await expect(page.getByRole('article', { name: 'Deadlift', exact: true })).toContainText('Next 115 kg · same weight')
   // Base UI ToggleGroup items are <button aria-pressed>, not radios.
   await page.getByRole('group', { name: 'Chart range' }).getByRole('button', { name: 'All' }).click()
   await expect(page.getByRole('img', { name: /^Squat: 20 kg to 102.5 kg$/ })).toBeVisible()

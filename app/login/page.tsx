@@ -3,7 +3,7 @@ import { BrandMark } from '@/components/app-header'
 import { LoginForm } from '@/components/auth/login-form'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 
-export const metadata: Metadata = { title: 'Sign in · Stronglifts' }
+export const metadata: Metadata = { title: 'Sign in' }
 
 /** A solid block of brand lime with the wordmark. Stands in for the page header, so the card is the whole page. */
 function BrandSlab() {
@@ -19,7 +19,7 @@ function BrandSlab() {
 export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 justify-center px-4 py-8 sm:px-6 sm:pt-[14vh]">
-      <section aria-labelledby="sign-in-title" className="w-full max-w-sm">
+      <section className="w-full max-w-sm">
         <Card className="gap-6 pt-0">
           <BrandSlab />
           <CardHeader>

@@ -8,7 +8,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'Stronglifts',
+  title: { default: 'Stronglifts', template: '%s · Stronglifts' },
   description: 'A private StrongLifts 5×5 logger.',
   robots: { index: false, follow: false },
 }

@@ -34,7 +34,7 @@ function formatLocalDay(date: Date): string {
 
 /** One point per session containing the lift, oldest first. */
 export function liftSeries(history: WorkoutRecord[], liftId: MainLiftId): LiftPoint[] {
-  const sessions = [...history].sort(
+  const sessions = history.toSorted(
     (a, b) => a.day.localeCompare(b.day) || a.createdAt.localeCompare(b.createdAt),
   )
   const points: LiftPoint[] = []

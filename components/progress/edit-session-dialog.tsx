@@ -40,6 +40,8 @@ export function EditSessionDialog({
   // A decision the user picked here sticks; otherwise it follows the sets, as on the summary.
   const [picked, setPicked] = useState<Set<MainLiftId>>(() => new Set())
   const [saving, setSaving] = useState(false)
+  // Shown inside the dialog: a toast would sit outside it, where the open modal hides it from screen readers.
+  const [error, setError] = useState<string | null>(null)
 
   const updateLift = (liftId: MainLiftId, patch: Partial<WorkoutRecord['lifts'][number]>) =>
     setLifts(ls => ls.map(l => (l.liftId === liftId ? { ...l, ...patch } : l)))
@@ -47,12 +49,13 @@ export function EditSessionDialog({
   async function save() {
     if (saving) return
     setSaving(true)
+    setError(null)
     const edited: WorkoutRecord = { ...workout, lifts, assistance: assistance.filter(a => a.setsDone > 0) }
     try {
       await updateLastWorkout(workout.id, recordToExercises(edited))
     } catch (error) {
       console.error('update_last_workout failed', error)
-      toast.error("Couldn't save changes — try again")
+      setError("Couldn't save changes — try again")
       setSaving(false)
       return
     }
@@ -105,7 +108,7 @@ export function EditSessionDialog({
                     done={entry.setsDone}
                     total={entry.setsTotal}
                     disabled={saving}
-                    className="sm:w-38"
+                    className="sm:w-38 sm:pointer-coarse:w-44"
                     onChange={setsDone =>
                       updateLift(entry.liftId, {
                         setsDone,
@@ -137,7 +140,7 @@ export function EditSessionDialog({
                   done={a.setsDone}
                   total={a.setsTotal}
                   disabled={saving}
-                  className="w-38"
+                  className="w-38 pointer-coarse:w-44"
                   onChange={setsDone =>
                     setAssistance(list => list.map(x => (x.exerciseId === a.exerciseId ? { ...x, setsDone } : x)))
                   }
@@ -147,14 +150,20 @@ export function EditSessionDialog({
           })}
         </ul>
 
+        {error && (
+          <p role="alert" className="-mb-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
         <DialogFooter>
           <Button variant="outline" size="lg" className="sm:min-w-24" disabled={saving} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          {/* aria-label keeps the name "Save changes" while the text reads "Saving…". */}
-          <Button size="lg" className="sm:min-w-28" aria-label="Save changes" aria-busy={saving} disabled={saving} onClick={save}>
+          {/* The text stays "Save changes" so the visible label and the accessible name always match. */}
+          <Button size="lg" className="sm:min-w-28" aria-busy={saving} disabled={saving} onClick={save}>
             {saving && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
-            {saving ? 'Saving…' : 'Save changes'}
+            Save changes
           </Button>
         </DialogFooter>
       </DialogContent>

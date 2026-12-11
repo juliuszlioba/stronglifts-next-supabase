@@ -36,14 +36,23 @@ export function LastSessionCard({
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Shown inside the dialog: a toast would sit outside it, where the open modal hides it from screen readers.
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  function changeDeleteOpen(open: boolean) {
+    if (deleting) return
+    setDeleteError(null)
+    setDeleteOpen(open)
+  }
 
   async function confirmDelete() {
     setDeleting(true)
+    setDeleteError(null)
     try {
       await deleteLastWorkout(workout.id)
     } catch (error) {
       console.error('delete_last_workout failed', error)
-      toast.error("Couldn't delete — try again")
+      setDeleteError("Couldn't delete — try again")
       setDeleting(false)
       return
     }
@@ -116,7 +125,7 @@ export function LastSessionCard({
         />
       )}
 
-      <Dialog open={deleteOpen} onOpenChange={open => !deleting && setDeleteOpen(open)}>
+      <Dialog open={deleteOpen} onOpenChange={changeDeleteOpen}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Delete this session?</DialogTitle>
@@ -125,6 +134,11 @@ export function LastSessionCard({
               workout is planned from the session before it. This can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
+          {deleteError && (
+            <p role="alert" className="-my-2 text-sm text-destructive">
+              {deleteError}
+            </p>
+          )}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" className="h-11 sm:min-w-24" disabled={deleting} />}>
               Keep

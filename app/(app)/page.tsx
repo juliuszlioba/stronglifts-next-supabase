@@ -1,8 +1,11 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProgressView } from '@/components/progress/progress-view'
 import { getHistory, getServerDraft } from '@/lib/data/queries'
+
+export const metadata: Metadata = { title: 'Progress' }
 
 // Both reads touch cookies(), so they run inside the boundary.
 async function Progress() {

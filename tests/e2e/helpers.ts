@@ -32,8 +32,8 @@ export async function resetDraft(page: Page): Promise<void> {
 export async function signIn(page: Page): Promise<void> {
   await page.goto('/login')
   await resetDraft(page)
-  await page.getByLabel('Email').fill(EMAIL)
-  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByLabel('Email', { exact: true }).fill(EMAIL)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: /^(Start workout|Continue)$/ })).toBeVisible()

@@ -71,7 +71,7 @@ insert into auth.identities (
  * `public.workout_exercises` owned by `opts.userId`.
  */
 export function convexToSeedSql(rows: ConvexWorkout[], opts: ConvexToSeedOptions): string {
-  const sorted = [...rows].sort((a, b) => a._creationTime - b._creationTime || a._id.localeCompare(b._id))
+  const sorted = rows.toSorted((a, b) => a._creationTime - b._creationTime || a._id.localeCompare(b._id))
   const workoutTuples: string[] = []
   const exerciseTuples: string[] = []
 

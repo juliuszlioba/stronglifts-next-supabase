@@ -52,3 +52,7 @@ next-env.d.ts
 # production import SQL (contains real workout data and a real user id)
 import.sql
 *.import.sql
+
+
+.agents
+.claude
