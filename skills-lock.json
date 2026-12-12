@@ -1,5 +1,12 @@
 {
   "skills": {
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "583b65a74d801452949eee62242c1e432b804b1e",
       "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",

@@ -53,6 +53,7 @@ next-env.d.ts
 import.sql
 *.import.sql
 
-
+# AI Skills
+skills-lock.json
 .agents
 .claude

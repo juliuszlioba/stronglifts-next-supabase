@@ -47,7 +47,11 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   const { draft, dispatch, discard, beginSave, endSave, clearAfterSave, syncState } = useDraftSync({ serverDraft, plan })
   const date = useShortDate()
   const { lifts, assistance } = visibleExercises(draft)
-  const sets = [...lifts.map(l => draft.lifts[l.id].done), ...assistance.map(a => draft.assistance[a.id])].flat()
+  const groups = [
+    ...lifts.map(({ id }) => ({ id, done: draft.lifts[id].done })),
+    ...assistance.map(({ id }) => ({ id, done: draft.assistance[id] })),
+  ]
+  const sets = groups.flatMap(group => group.done)
   const setsDone = sets.filter(Boolean).length
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [discarding, setDiscarding] = useState(false)
@@ -87,15 +91,13 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col">
-      <div className="flex items-center gap-3">
-        <div className="mr-auto flex flex-col gap-0.5">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight">
-            <span className="text-primary">{date ?? 'Today'}</span> Training
-          </h1>
-          <p className="font-mono text-[13px] text-muted-foreground tabular-nums">
-            {setsDone} of {sets.length} sets
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <h1 className="mr-auto text-[26px] leading-tight font-semibold tracking-tight">
+          <span className="text-primary">{date ?? 'Today'}</span> Training
+        </h1>
+        <p className="font-mono text-[13px] whitespace-nowrap text-foreground/80 tabular-nums">
+          {setsDone} of {sets.length} sets
+        </p>
         {/* Pending and failed differ in words, not just colour. */}
         {syncState === 'pending' && (
           <span role="img" aria-label="Syncing" title="Syncing" className="size-2 rounded-full bg-muted-foreground/60" />
@@ -108,7 +110,22 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         )}
       </div>
 
-      <div className="mt-5 flex items-center gap-2">
+      <div aria-hidden className="mt-3 flex h-1 gap-1">
+        {groups.flatMap(({ id, done }) =>
+          done.map((complete, index) => (
+            <span
+              key={`${id}-${index}`}
+              className={cn(
+                'flex-1 rounded-full',
+                index === 0 && 'ml-[5px] first:ml-0',
+                complete ? 'bg-primary' : 'bg-[#30332e]',
+              )}
+            />
+          )),
+        )}
+      </div>
+
+      <div className="mt-[18px] flex items-center gap-2">
         <ToggleGroup
           aria-label="Workout type"
           spacing={0.5}
