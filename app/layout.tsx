@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Urbanist } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
 import { cn } from '@/lib/utils'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const urbanist = Urbanist({
+  subsets: ['latin'],
+  weight: 'variable',
+  display: 'swap',
+  fallback: ['sans-serif'],
+  variable: '--font-urbanist',
+})
 
 export const metadata: Metadata = {
   title: { default: 'Stronglifts', template: '%s · Stronglifts' },
@@ -14,13 +19,13 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0a',
+  themeColor: '#131313',
   colorScheme: 'dark',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={cn('dark h-full antialiased font-sans', geist.variable, geistMono.variable)}>
+    <html lang="en" className={cn('dark h-full antialiased font-sans', urbanist.variable)}>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster />

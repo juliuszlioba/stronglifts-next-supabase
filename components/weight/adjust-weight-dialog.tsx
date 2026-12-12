@@ -49,7 +49,7 @@ export function AdjustWeightDialog({
       key={step}
       type="button"
       variant="outline"
-      className="h-12 font-mono text-base tabular-nums"
+      className="h-12 text-base tabular-nums"
       onClick={() => onChange(clampWeight(weightKg + step))}
     >
       {stepLabel(step)}
@@ -68,7 +68,7 @@ export function AdjustWeightDialog({
         </DialogHeader>
         <output
           aria-live="polite"
-          className="block text-center font-mono text-[56px] leading-none font-semibold tracking-tighter whitespace-nowrap tabular-nums"
+          className="block text-center text-[56px] leading-none font-semibold tracking-tighter whitespace-nowrap tabular-nums"
         >
           {weightKg}
           {/* The space lives in the small span so it stays narrow. */}
@@ -78,7 +78,7 @@ export function AdjustWeightDialog({
         <div className="flex flex-col gap-2">
           <PlateBar plates={plates} />
           <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+            <p className="text-xs text-muted-foreground tabular-nums">
               {plates.length > 0 ? `${plates.join(' + ')} kg per side` : 'Empty bar'}
             </p>
             <div className="flex shrink-0 items-center gap-2">
@@ -103,7 +103,7 @@ export function AdjustWeightDialog({
                     key={kg}
                     value={String(kg)}
                     aria-label={`${kg} kg`}
-                    className={`min-w-11 font-mono tabular-nums ${SEGMENTED_ITEM_CLASS}`}
+                    className={`min-w-11 tabular-nums ${SEGMENTED_ITEM_CLASS}`}
                   >
                     {kg}
                   </ToggleGroupItem>

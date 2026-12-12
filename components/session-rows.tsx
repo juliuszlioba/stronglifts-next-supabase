@@ -32,7 +32,7 @@ export function WeightFigure({ weightKg, decision }: { weightKg: number; decisio
     <span className="whitespace-nowrap">
       <span
         className={cn(
-          'font-mono text-2xl font-semibold tracking-tight tabular-nums transition-colors',
+          'text-2xl font-semibold tracking-tight tabular-nums transition-colors',
           DECISION_TEXT_CLASS[decision],
         )}
       >

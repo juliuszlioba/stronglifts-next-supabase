@@ -104,7 +104,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
                         role="img"
                         aria-label={WORKOUT_TYPE_LABEL[workout.type]}
                         title={WORKOUT_TYPE_LABEL[workout.type]}
-                        className="inline-flex size-6 items-center justify-center rounded-md bg-primary/12 font-mono text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20"
+                        className="inline-flex size-6 items-center justify-center rounded-md bg-primary/12 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20"
                       >
                         {TYPE_LETTER[workout.type]}
                       </span>
@@ -116,7 +116,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
                           key={l.id}
                           className={cn(
                             'text-right',
-                            entry ? cn('font-mono font-semibold', DECISION_TEXT_CLASS[entry.decision]) : 'text-faint',
+                            entry ? cn('font-semibold', DECISION_TEXT_CLASS[entry.decision]) : 'text-faint',
                           )}
                         >
                           {entry ? (

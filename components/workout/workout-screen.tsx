@@ -95,7 +95,7 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         <h1 className="mr-auto text-[26px] leading-tight font-semibold tracking-tight">
           <span className="text-primary">{date ?? 'Today'}</span> Training
         </h1>
-        <p className="font-mono text-[13px] whitespace-nowrap text-foreground/80 tabular-nums">
+        <p className="text-[13px] whitespace-nowrap text-foreground/80 tabular-nums">
           {setsDone} of {sets.length} sets
         </p>
         {/* Pending and failed differ in words, not just colour. */}
@@ -118,7 +118,7 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
               className={cn(
                 'flex-1 rounded-full',
                 index === 0 && 'ml-[5px] first:ml-0',
-                complete ? 'bg-primary' : 'bg-[#30332e]',
+                complete ? 'bg-primary' : 'bg-surface-3',
               )}
             />
           )),

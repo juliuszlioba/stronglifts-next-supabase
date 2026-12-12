@@ -120,7 +120,7 @@ export function NextWorkoutCard({
                       </span>{' '}
                       <span className="flex items-center gap-3">
                         <span className="whitespace-nowrap">
-                          <span className="font-mono text-2xl font-semibold tracking-tight tabular-nums">{entry.weightKg}</span>{' '}
+                          <span className="text-2xl font-semibold tracking-tight tabular-nums">{entry.weightKg}</span>{' '}
                           <span className="text-sm font-medium text-muted-foreground">kg</span>
                           {/* The dot's meaning, for screen readers: "Squat 105 kg, adjusted". */}
                           {adjusted && <span className="sr-only">, adjusted</span>}

@@ -98,10 +98,10 @@ export function LastSessionCard({
               className="grid h-15 grid-cols-[1fr_auto_auto_5.5rem] items-center gap-x-3 border-b text-[15px] last:border-b-0 sm:gap-x-4 sm:text-base"
             >
               <span className="truncate">{getMainLift(entry.liftId).name}</span>
-              <span className={cn('text-right font-mono text-xl font-semibold tracking-tight tabular-nums', DECISION_TEXT_CLASS[entry.decision])}>
+              <span className={cn('text-right text-xl font-semibold tracking-tight tabular-nums', DECISION_TEXT_CLASS[entry.decision])}>
                 {entry.weightKg} <span className="font-sans text-xs font-medium tracking-normal text-muted-foreground">kg</span>
               </span>
-              <span className="text-right font-mono text-[13px] text-muted-foreground tabular-nums">
+              <span className="text-right text-[13px] text-muted-foreground tabular-nums">
                 {entry.setsDone}/{entry.setsTotal} sets
               </span>
               <span className={cn(DECISION_DOT_CLASS, DECISION_TEXT_CLASS[entry.decision])}>{DECISION_LABEL[entry.decision]}</span>

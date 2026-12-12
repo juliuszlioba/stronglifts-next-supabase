@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 /** A 46 px set toggle: an empty ring while the set is still to do, solid lime once done. */
 export const SET_TOGGLE_CLASS =
-  'h-11.5 min-w-11.5 rounded-full border-[1.5px] border-line-strong font-mono text-base font-semibold tabular-nums text-muted-foreground transition-[background-color,border-color,color,transform] hover:border-muted-foreground hover:bg-muted motion-safe:active:scale-94 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90'
+  'h-11.5 min-w-11.5 rounded-full border-[1.5px] border-line-strong text-base font-semibold tabular-nums text-muted-foreground transition-[background-color,border-color,color,transform] hover:border-muted-foreground hover:bg-muted motion-safe:active:scale-94 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90'
 
 /** The "all sets" toggle: quiet text until every set is done. */
 export const ALL_SETS_CLASS = 'ml-auto rounded-[10px] border-transparent px-3 text-[13px] text-faint hover:border-transparent'
@@ -53,7 +53,7 @@ export function MainLiftRow({
               className="h-11 shrink-0 gap-1.5 rounded-[10px] bg-card pr-2.5 pl-3 hover:bg-muted"
             >
               <span className="whitespace-nowrap">
-                <span className="font-mono text-2xl font-semibold tracking-tight tabular-nums">{state.weightKg}</span>
+                <span className="text-2xl font-semibold tracking-tight tabular-nums">{state.weightKg}</span>
                 <span className="ml-0.5 text-xs font-medium text-muted-foreground">kg</span>
               </span>
               <Pencil className="size-3.5 text-faint" aria-hidden />

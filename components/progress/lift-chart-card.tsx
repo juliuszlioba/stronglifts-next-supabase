@@ -87,7 +87,7 @@ export function LiftChartCard({
         </h3>
       )}
       <p className="flex items-baseline gap-1 tabular-nums">
-        <span className={`font-mono leading-none font-semibold tracking-tight ${expanded ? 'text-4xl' : 'text-3xl'}`}>
+        <span className={`leading-none font-semibold tracking-tight ${expanded ? 'text-4xl' : 'text-3xl'}`}>
           {last.weightKg}
         </span>
         <span className="text-sm text-muted-foreground">kg</span>
