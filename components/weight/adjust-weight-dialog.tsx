@@ -113,7 +113,7 @@ export function AdjustWeightDialog({
           </div>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button type="button" size="lg" className="w-full sm:min-w-24" />}>Done</DialogClose>
+          <DialogClose render={<Button type="button" className="h-13 w-full rounded-xl text-base" />}>Done</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

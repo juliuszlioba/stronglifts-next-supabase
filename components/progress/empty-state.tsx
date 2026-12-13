@@ -21,7 +21,7 @@ export function EmptyState() {
           </CardDescription>
         </CardHeader>
         <CardFooter className="mt-auto">
-          <Link href="/workout" className={cn(buttonVariants({ size: 'lg' }), 'w-full px-4 sm:w-auto')}>
+          <Link href="/workout" className={cn(buttonVariants(), 'h-13 w-full rounded-xl text-base')}>
             Start Workout A
           </Link>
         </CardFooter>

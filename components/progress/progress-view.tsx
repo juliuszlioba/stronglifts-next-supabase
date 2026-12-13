@@ -38,7 +38,7 @@ export function ProgressView({ progress, serverDraft }: { progress: ProgressData
         DOM order is the phone order: Next stacks first. With no history the welcome card
         comes above Next on a phone and takes the Last session slot on desktop.
       */}
-      <div className="grid items-start gap-10 md:grid-cols-2 md:gap-12">
+      <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
         {welcome && <EmptyState />}
         <NextWorkoutCard plan={plan} sync={sync} showStart={!welcome} />
         {last && <LastSessionCard workout={last} onChanged={onLastChanged} />}

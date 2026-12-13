@@ -2,9 +2,9 @@
 
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, Trash2 } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, History, Minus, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogClose,
@@ -15,13 +15,15 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
-import { DECISION_DOT_CLASS, DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
+import { DECISION_LABEL } from '@/components/decision'
 import { EditSessionDialog } from '@/components/progress/edit-session-dialog'
 import { shortDay } from '@/components/progress/format'
 import { deleteLastWorkout } from '@/lib/data/mutations'
 import { ASSISTANCE, WORKOUT_TYPE_LABEL, getMainLift } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
+
+const decisionIcons = { increase: ArrowUpRight, keep: Minus, reduce: ArrowDownRight }
 
 export function LastSessionCard({
   workout,
@@ -67,48 +69,73 @@ export function LastSessionCard({
     .map(a => `${ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId} ${a.setsDone}/${a.setsTotal} sets`)
     .join(' · ')
 
+  const completed = workout.lifts.reduce((sum, lift) => sum + lift.setsDone, 0)
+  const total = workout.lifts.reduce((sum, lift) => sum + lift.setsTotal, 0)
+
   return (
-    <section aria-labelledby={titleId}>
-      {/* Open section: no box. The top padding lines its title up with the Next panel beside it. */}
-      <div className="flex flex-col gap-3 md:pt-6">
-        <div className="flex min-h-10 items-center gap-2">
-          <h2 id={titleId} className="mr-auto flex flex-col gap-0.5">
-            <span className="eyebrow">Last session · {shortDay(workout.day)}</span>{' '}
-            <span className="text-xl font-semibold tracking-tight whitespace-nowrap">{WORKOUT_TYPE_LABEL[workout.type]}</span>
-          </h2>
-          <div className="-mr-2 flex shrink-0 text-muted-foreground">
-            <Button variant="ghost" size="icon" aria-label="Edit last session" title="Edit" onClick={() => setEditOpen(true)}>
-              <Pencil aria-hidden />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Delete last session"
-              title="Delete"
-              onClick={() => setDeleteOpen(true)}
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          </div>
+    <section aria-labelledby={titleId} className="flex min-w-0 flex-col md:py-5 lg:py-6">
+      <div className="flex items-start justify-between gap-2">
+        <h2 id={titleId}>
+          <span className="flex items-center gap-2 leading-6 font-semibold text-muted-foreground">
+            <History className="size-4" aria-hidden /> Last session
+          </span>
+          <span className="mt-1 block text-3xl leading-11 font-bold tracking-tight lg:text-4xl lg:leading-12">
+            {WORKOUT_TYPE_LABEL[workout.type]}
+          </span>
+        </h2>
+        <div className="-mt-1.5 -mr-2 flex shrink-0 gap-1 text-muted-foreground">
+          <Button variant="ghost" size="icon" aria-label="Edit last session" title="Edit" onClick={() => setEditOpen(true)}>
+            <Pencil aria-hidden />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Delete last session"
+            title="Delete"
+            onClick={() => setDeleteOpen(true)}
+          >
+            <Trash2 aria-hidden />
+          </Button>
         </div>
-        <ul className="flex flex-col border-y">
-          {workout.lifts.map(entry => (
+      </div>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground lg:text-base">
+        {shortDay(workout.day)} · {completed} of {total} sets completed
+      </p>
+      <ul className="mt-4 divide-y border-t lg:mt-5">
+        {workout.lifts.map(entry => {
+          const Icon = decisionIcons[entry.decision]
+          return (
             <li
               key={entry.liftId}
-              className="grid h-15 grid-cols-[1fr_auto_auto_5.5rem] items-center gap-x-3 border-b text-[15px] last:border-b-0 sm:gap-x-4 sm:text-base"
+              className="grid min-h-15 grid-cols-[1fr_auto_5.25rem] items-center gap-2 lg:min-h-16 lg:grid-cols-[1fr_auto_6rem] lg:gap-4"
             >
-              <span className="truncate">{getMainLift(entry.liftId).name}</span>
-              <span className={cn('text-right text-xl font-semibold tracking-tight tabular-nums', DECISION_TEXT_CLASS[entry.decision])}>
-                {entry.weightKg} <span className="font-sans text-xs font-medium tracking-normal text-muted-foreground">kg</span>
+              <div>
+                <div className="leading-tight font-semibold lg:text-lg">{getMainLift(entry.liftId).name}</div>
+                <div className="text-sm text-muted-foreground">{entry.setsDone}/{entry.setsTotal} sets</div>
+              </div>
+              <span className="text-xl font-semibold tracking-tight tabular-nums lg:text-2xl">
+                {entry.weightKg} <span className="text-sm font-medium tracking-normal text-muted-foreground lg:text-base">kg</span>
               </span>
-              <span className="text-right text-[13px] text-muted-foreground tabular-nums">
-                {entry.setsDone}/{entry.setsTotal} sets
+              <span className={cn(
+                'flex items-center justify-end gap-1 text-sm font-semibold lg:text-base',
+                entry.decision === 'increase' && 'text-emerald-400',
+                entry.decision === 'reduce' && 'text-danger',
+              )}>
+                <Icon className="size-4" aria-hidden />
+                {DECISION_LABEL[entry.decision]}
               </span>
-              <span className={cn(DECISION_DOT_CLASS, DECISION_TEXT_CLASS[entry.decision])}>{DECISION_LABEL[entry.decision]}</span>
             </li>
-          ))}
-        </ul>
-        {assistance && <p className="pt-1 text-[13px] text-muted-foreground">{assistance}</p>}
+          )
+        })}
+      </ul>
+      {assistance && <p className="pt-1 text-sm text-muted-foreground">{assistance}</p>}
+      <div className="mt-auto pt-4">
+        <a
+          href="#history"
+          className={cn(buttonVariants({ variant: 'secondary' }), 'h-13 w-full rounded-xl text-base')}
+        >
+          View history
+        </a>
       </div>
 
       {/* Mounted only while open, so each edit starts from the saved record. */}

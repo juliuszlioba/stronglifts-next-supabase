@@ -56,7 +56,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
 
   return (
     // Not a named section: the table's scroll container below is the region named "History".
-    <section className="flex flex-col gap-3">
+    <section id="history" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           History
