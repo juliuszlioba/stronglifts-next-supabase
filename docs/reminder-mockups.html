@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stronglifts reminder concepts</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:530px;margin:auto;font:500 16px/1.5 Urbanist,Arial,sans-serif}
+h2{font:600 14px/1.5 var(--font-sans,Arial);margin:0 0 10px}
+article{--lime:#cff008;--dim:#c6c6c6;background:#131313;color:#f5f5f5;border:1px solid #383838;border-radius:var(--radius,14px);padding:clamp(20px,5vw,36px);margin-bottom:28px;overflow:hidden}
+header,.row,.line{display:flex;align-items:center}
+header{gap:10px;font-size:18px;font-weight:700;letter-spacing:-.4px}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.09;letter-spacing:-.035em;margin:28px 0 10px;font-weight:700;text-wrap:balance}
+p{margin:0;color:var(--dim);text-wrap:pretty}
+.cta{display:block;background:var(--lime);color:#131313;text-align:center;border-radius:12px;padding:13px 15px;font-weight:750;margin-top:24px}
+.line{justify-content:space-between;font-size:19px;font-weight:700;letter-spacing:-.3px}
+small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--dim)}
+.log{background:#1c1c1c;border-radius:12px;margin:22px 0 0;padding:16px}
+.row{gap:5px;font-size:15px;margin-top:12px;font-weight:600}
+.row span{margin-right:auto}
+i{border-radius:100%;width:26px;height:26px;background:#303030;border:1px solid #555;display:grid;place-items:center;font:700 14px Urbanist,Arial;color:#b0b0b0}
+.done{color:#131313;background:var(--lime);border-color:var(--lime)}
+.meter{display:flex;gap:7px;margin:10px 0 17px}
+.meter b{height:5px;flex:1;background:#454545;border-radius:3px}
+.meter b:first-child{background:var(--lime)}
+.meter b:nth-child(2){background:linear-gradient(to right,var(--lime) 60%,#454545 60%)}
+.poster{text-align:center;margin-bottom:0}
+.poster header{justify-content:center}
+.bar{display:block;width:100%;margin:24px auto 0}
+.poster h1{margin-top:20px}
+.poster p{max-width:345px;margin:auto}
+.poster .cta{display:inline-block;padding-inline:38px}
+@media(max-width:390px){.row{gap:3px;font-size:14px}i{width:21px;height:21px;font-size:12px}.log{padding:12px}}
+</style>
+<main>
+<h2>1 · Quick reminder</h2>
+<article>
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#cff008"/><path transform="translate(7 7) scale(.75)" stroke="#131313" stroke-width="2.6" stroke-linecap="round" d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Stronglifts</header>
+<h1>Did you finish your workout?</h1>
+<p>Your workout is still open two hours after your first set. Pick up where you left off or save your session if you’re done.</p>
+<div class="cta">Open workout</div>
+</article>
+<h2>2 · Workout snapshot</h2>
+<article>
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#cff008"/><path transform="translate(7 7) scale(.75)" stroke="#131313" stroke-width="2.6" stroke-linecap="round" d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Stronglifts</header>
+<h1>Pick up where you left off</h1>
+<p>You logged 8 sets. If you’re done for today, open your workout to review and save it.</p>
+<div class="log">
+<div class="line">Workout A <small>8 of 15 sets</small></div>
+<div class="meter"><b></b><b></b><b></b></div>
+<div class="row"><span>Squat</span><i class="done">5</i><i class="done">5</i><i class="done">5</i><i class="done">5</i><i class="done">5</i></div>
+<div class="row"><span>Bench Press</span><i class="done">5</i><i class="done">5</i><i class="done">5</i><i>–</i><i>–</i></div>
+<div class="row"><span>Barbell Row</span><i>–</i><i>–</i><i>–</i><i>–</i><i>–</i></div>
+</div>
+<div class="cta">Review workout</div>
+</article>
+<h2>3 · Barbell illustration</h2>
+<article class="poster">
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#cff008"/><path transform="translate(7 7) scale(.75)" stroke="#131313" stroke-width="2.6" stroke-linecap="round" d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Stronglifts</header>
+<svg class="bar" viewBox="0 0 440 132" aria-hidden="true">
+<rect x="18" y="58" width="404" height="16" rx="4" fill="#7d7d7d"/>
+<rect x="18" y="60" width="404" height="4" rx="2" fill="#ddd"/>
+<rect x="120" y="55" width="200" height="22" fill="#131313"/>
+<rect x="120" y="61" width="200" height="10" fill="#aaa"/>
+<path d="M120 63H320" stroke="#eee" stroke-width="2"/>
+<path d="M142 66h54m48 0h54" stroke="#444" stroke-width="10" stroke-dasharray="1.5 2"/>
+<g id="plates" stroke="#131313" stroke-width="3" fill="#cff008"><rect x="95" y="12" width="25" height="108" rx="8"/><rect x="75" y="21" width="20" height="90" rx="7"/><rect x="59" y="35" width="16" height="62" rx="6"/><path stroke-width="2" d="M104 21v90M82 29v74M65 42v48" opacity=".32"/></g>
+<use href="#plates" transform="translate(440 0) scale(-1 1)"/>
+</svg>
+<h1>Done lifting?</h1>
+<p>Your workout is still open. Take a moment to check your sets and save today’s session.</p>
+<div class="cta">Open workout</div>
+</article>
+</main></html>

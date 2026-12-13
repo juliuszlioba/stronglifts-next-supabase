@@ -2,6 +2,21 @@
 -- Get-Content -Raw supabase/tests/workout_reminders.sql | docker exec -i supabase_db_stronglifts-next-supabase psql -U postgres
 \set ON_ERROR_STOP on
 begin;
+do $$
+declare
+  html text;
+begin
+  html := private.workout_snapshot('{"type":"workout_b","showAssistance":true,
+    "lifts":{"benchPress":{"done":[true]},"deadlift":{"done":[true]}},
+    "assistance":{"planks":[false,true,false]}}', 'https://example.com');
+  assert html like '%Workout B%2 of 17 sets%Overhead Press%Deadlift%Barbell Curl%Planks%>8</div>%';
+  assert html not like '%Bench Press%';
+  html := private.workout_snapshot('{"type":"workout_c","showAssistance":false,
+    "lifts":{"squat":{"done":[true]}},"assistance":{"pullup":[true]}}', 'https://example.com');
+  assert html like '%You logged 1 set.%Custom%1 of 21 sets%Bench Press%Deadlift%';
+  assert html not like '%Pullup%';
+end;
+$$;
 select vault.create_secret('test-only', 'resend_api_key');
 select vault.create_secret('coach@example.com', 'workout_reminder_from');
 select vault.create_secret('https://example.com/', 'workout_app_url');
@@ -11,7 +26,7 @@ values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'lifter@example.com', now());
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}', true);
 set local role authenticated;
 insert into public.drafts(data) values
-('{"workoutId":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","lifts":{"squat":{"done":[false]}}}');
+('{"workoutId":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","type":"workout_a","lifts":{"squat":{"done":[false]}}}');
 reset role;
 
 do $$
@@ -37,14 +52,17 @@ begin
     and url = 'https://api.resend.com/emails'
     and headers->>'Authorization' = 'Bearer test-only'
     and convert_from(body, 'UTF8')::jsonb->'to'->>0 = 'lifter@example.com'
+    and convert_from(body, 'UTF8')::jsonb->>'html' like '%Workout A%2 of 15 sets%Squat%Bench Press%Barbell Row%href="https://example.com/workout"%Review workout%'
     and convert_from(body, 'UTF8')::jsonb->>'text' like '%https://example.com/workout');
   perform private.send_workout_reminders();
   assert (select request_id = first_request from private.workout_reminders where user_id = lifter);
 
   insert into net._http_response(id, status_code) values (first_request, 503);
+  update public.drafts set data = jsonb_set(data, '{lifts,squat,done}', '[true,true,true]')
+    where user_id = lifter;
   update private.workout_reminders set requested_at = now() - interval '5 minutes' where user_id = lifter;
   perform private.send_workout_reminders();
-  assert (select count(distinct headers->>'Idempotency-Key') = 1 and count(*) = 2
+  assert (select count(distinct headers->>'Idempotency-Key') = 1 and count(distinct body) = 1 and count(*) = 2
           from net.http_request_queue where id in (first_request,
             (select request_id from private.workout_reminders where user_id = lifter)));
   insert into net._http_response(id, status_code)
