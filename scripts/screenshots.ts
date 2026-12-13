@@ -104,7 +104,7 @@ async function shoot(browser: Browser, scene: Scene, kind: keyof typeof viewport
   if (scene.auth) {
     await page.goto(`${BASE}/login`)
     await page.getByLabel('Email').fill(EMAIL)
-    await page.getByLabel('Password').fill(PASSWORD)
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Sign in' }).click()
     await page.waitForURL(`${BASE}/`)
   }

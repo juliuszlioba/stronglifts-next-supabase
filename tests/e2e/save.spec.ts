@@ -65,7 +65,7 @@ test('a second workout without a reload saves a second session', async ({ page }
   await expect(page.getByRole('region', { name: /Up next/ })).toContainText('Workout B')
 
   // No reload: the header link brings back the preserved workout page.
-  await page.getByRole('link', { name: 'Start workout', exact: true }).click()
+  await page.getByRole('link', { name: 'Workout', exact: true }).click()
   await expect(page).toHaveURL('/workout')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Workout B' })).toHaveAttribute('aria-pressed', 'true')

@@ -64,7 +64,7 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
         <Link href="/workout" className={cn(buttonVariants(), 'ml-1.5 px-3.5')}>
           {inProgress ? (
             <span>Continue<span className="max-[360px]:sr-only"> workout</span></span>
-          ) : 'Start workout'}
+          ) : 'Workout'}
         </Link>
         <Button
           variant="ghost"

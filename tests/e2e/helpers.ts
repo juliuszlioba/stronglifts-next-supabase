@@ -40,5 +40,5 @@ export async function submitLogin(page: Page): Promise<void> {
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('link', { name: /^(Start workout|Continue workout)$/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^(Workout|Continue workout)$/ })).toBeVisible()
 }
