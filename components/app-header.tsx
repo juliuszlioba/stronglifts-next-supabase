@@ -26,7 +26,7 @@ export function BrandMark({ className }: { className?: string }) {
 function Logo() {
   return (
     <Link href="/" className="mr-auto flex items-center gap-2.5 text-base font-semibold tracking-tight">
-      <BrandMark />
+      <BrandMark className="size-8 rounded-[10px] [&>svg]:size-[18px]" />
       {/* Phones show the mark alone so the bar fits 320 px; the name stays for screen readers. */}
       <span className="max-sm:sr-only">Stronglifts</span>
     </Link>
@@ -47,7 +47,7 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
   }
 
   return (
-    <header className="border-b bg-background/80 backdrop-blur">
+    <header className="bg-background/80 backdrop-blur">
       <div className={BAR}>
         <Logo />
         <Link
@@ -83,10 +83,10 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
 
 export function HeaderSkeleton() {
   return (
-    <header className="border-b">
+    <header>
       <div className={BAR} aria-hidden>
         <div className="mr-auto flex items-center gap-2.5">
-          <Skeleton className="size-7 rounded-[8px]" />
+          <Skeleton className="size-8 rounded-[10px]" />
           <Skeleton className="h-4 w-24" />
         </div>
         <Skeleton className="h-9 w-20" />
