@@ -10,6 +10,9 @@ begin
     "lifts":{"benchPress":{"done":[true]},"deadlift":{"done":[true]}},
     "assistance":{"planks":[false,true,false]}}', 'https://example.com');
   assert html like '%Workout B%2 of 17 sets%Overhead Press%Deadlift%Barbell Curl%Planks%>8</div>%';
+  assert html like '%<head>%<meta name="color-scheme" content="light only">%</head>%';
+  assert html like '%background:#cff008;color:#131313">8</div>%';
+  assert html like '%<a href="https://example.com/workout" style="%background:#cff008;color:#131313;%">Review workout</a>%';
   assert html not like '%Bench Press%';
   html := private.workout_snapshot('{"type":"workout_c","showAssistance":false,
     "lifts":{"squat":{"done":[true]}},"assistance":{"pullup":[true]}}', 'https://example.com');
