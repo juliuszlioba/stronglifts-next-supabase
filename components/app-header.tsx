@@ -83,15 +83,12 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
 
 export function HeaderSkeleton() {
   return (
-    <header>
-      <div className={BAR} aria-hidden>
-        <div className="mr-auto flex items-center gap-2.5">
-          <Skeleton className="size-8 rounded-[10px]" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-        <Skeleton className="h-9 w-20" />
-        <Skeleton className="h-9 w-28" />
-        <Skeleton className="size-9" />
+    <header className="bg-background/80 backdrop-blur">
+      <div className={BAR}>
+        <Logo />
+        <Skeleton aria-hidden className="mx-2.5 h-3.5 w-16" />
+        <Skeleton aria-hidden className="ml-1.5 h-9 w-22 bg-primary/20 pointer-coarse:h-11" />
+        <Skeleton aria-hidden className="mx-2.5 size-4 pointer-coarse:mx-3.5" />
       </div>
     </header>
   )
