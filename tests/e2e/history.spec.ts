@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test'
-import { signIn } from './helpers'
+import { signIn, submitLogin } from './helpers'
+
+test('session details and workout controls fit a 320 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/login')
+  await submitLogin(page)
+  await page.getByRole('table').getByRole('button', { name: 'Nov 26' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Workout summary' })
+  await expect(dialog.getByText('Overhead Press')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const name of ['Squat', 'Overhead Press', 'Deadlift']) {
+    const label = dialog.getByText(name, { exact: true })
+    expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  }
+  await page.goto('/workout')
+  const allSets = page.getByRole('button', { name: 'Squat all sets' })
+  await expect(allSets).toBeVisible()
+  const fits = await allSets.evaluate(button => {
+    const row = button.parentElement!
+    const first = row.firstElementChild!.getBoundingClientRect()
+    return row.scrollWidth <= row.clientWidth && first.top === button.getBoundingClientRect().top
+  })
+  expect(fits).toBe(true)
+})
 
 test('history paginates and opens a session', async ({ page }) => {
   await signIn(page)

@@ -3,13 +3,13 @@ import { signIn } from './helpers'
 
 test('next card shows plan from history', async ({ page }) => {
   await signIn(page)
-  const next = page.getByRole('region', { name: /Next/ })
+  const next = page.getByRole('region', { name: /Up next/ })
   await expect(next).toContainText('Workout A')
   await expect(next).toContainText('3 lifts · 15 sets')
   for (const [n, w] of [['Squat', '102.5'], ['Bench Press', '47.5'], ['Barbell Row', '52.5']])
     await expect(next.getByRole('button', { name: `${n} ${w} kg` })).toBeVisible()
-  await expect(next.getByRole('link', { name: 'Start Workout A' })).toBeVisible()
-  const last = page.getByRole('region', { name: /Last session/ })
+  await expect(next.getByRole('link', { name: 'Start workout A' })).toBeVisible()
+  const last = page.getByRole('region', { name: /Last workout/ })
   await expect(last).toContainText('Workout B')
   await expect(last).toContainText('9 of 11 sets completed')
   await expect(last).toContainText('4/5 sets')

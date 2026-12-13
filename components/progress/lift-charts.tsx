@@ -103,7 +103,7 @@ export function LiftCharts({
       </div>
       {grid}
       <Dialog open={dialogOpen && open !== undefined} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-5xl sm:p-6">
+        <DialogContent className="p-5 sm:max-w-5xl sm:p-6">
           {open && (
             <LiftChartCard
               lift={open.lift}

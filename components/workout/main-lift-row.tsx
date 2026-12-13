@@ -2,6 +2,7 @@
 
 import { Info, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import { Toggle } from '@/components/ui/toggle'
 import { AdjustWeightDialog } from '@/components/weight/adjust-weight-dialog'
 import type { MainLift } from '@/lib/domain/catalog'
@@ -49,21 +50,19 @@ export function MainLiftRow({
           trigger={
             <Button
               variant="outline"
+              size="md"
               aria-label={`Adjust ${lift.name}`}
-              className="h-11 shrink-0 gap-1.5 rounded-[10px] bg-card pr-2.5 pl-3 hover:bg-muted"
+              className="bg-card pr-2.5 hover:bg-muted"
             >
-              <span className="whitespace-nowrap">
-                <span className="text-2xl font-semibold tracking-tight tabular-nums">{state.weightKg}</span>
-                <span className="ml-0.5 text-xs font-medium text-muted-foreground">kg</span>
-              </span>
+              <WeightFigure weightKg={state.weightKg} />
               <Pencil className="size-3.5 text-faint" aria-hidden />
             </Button>
           }
         />
-        <p className="min-w-0 flex-1 truncate text-[15px] text-muted-foreground">{lift.name}</p>
+        <p className="min-w-0 flex-1 truncate text-base font-medium">{lift.name}</p>
         <TechniqueLink name={lift.name} url={lift.url} />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-[348px]:gap-1 max-[348px]:[&>button]:size-11 max-[348px]:[&>button]:min-w-11 max-[348px]:[&>button]:px-0">
         {state.done.map((done, i) => (
           <Toggle
             key={i}

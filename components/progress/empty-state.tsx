@@ -16,13 +16,12 @@ export function EmptyState() {
             Welcome to Stronglifts
           </CardTitle>
           <CardDescription className="max-w-prose text-pretty">
-            Every lift starts on the empty 20 kg bar. Finish all your sets and the next session adds weight; miss
-            some and it stays the same.
+            Each lift starts with an empty 20 kg bar. Complete all sets for a lift to increase its weight next time.
           </CardDescription>
         </CardHeader>
         <CardFooter className="mt-auto">
-          <Link href="/workout" className={cn(buttonVariants(), 'h-13 w-full rounded-xl text-base')}>
-            Start Workout A
+          <Link href="/workout" className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            Start workout A
           </Link>
         </CardFooter>
       </Card>

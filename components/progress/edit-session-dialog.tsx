@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import {
   Dialog,
   DialogContent,
@@ -13,11 +14,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
-import { shortDay } from '@/components/progress/format'
-import { DecisionPicker, SetsStepper, WeightFigure } from '@/components/session-rows'
+import { workoutDescription } from '@/components/progress/format'
+import { DecisionPicker, SetsStepper } from '@/components/session-rows'
 import { AdjustWeightDialog } from '@/components/weight/adjust-weight-dialog'
 import { updateLastWorkout } from '@/lib/data/mutations'
-import { ASSISTANCE, WORKOUT_TYPE_LABEL, getMainLift, type MainLiftId } from '@/lib/domain/catalog'
+import { ASSISTANCE, getMainLift, type MainLiftId } from '@/lib/domain/catalog'
 import { recordToExercises } from '@/lib/domain/draft'
 import { defaultDecision } from '@/lib/domain/progression'
 import type { WorkoutRecord } from '@/lib/domain/types'
@@ -67,22 +68,20 @@ export function EditSessionDialog({
 
   return (
     <Dialog open={open} onOpenChange={next => !saving && onOpenChange(next)}>
-      <DialogContent showCloseButton={!saving} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent showCloseButton={!saving}>
         <DialogHeader>
-          <DialogTitle>Edit last session</DialogTitle>
-          <DialogDescription>
-            {WORKOUT_TYPE_LABEL[workout.type]} on {shortDay(workout.day)}
-          </DialogDescription>
+          <DialogTitle>Edit last workout</DialogTitle>
+          <DialogDescription>{workoutDescription(workout)}</DialogDescription>
         </DialogHeader>
 
-        {/* Mirrors the Last session list: hairline rows, each weight coloured by its decision. */}
+        {/* Mirrors the Last workout list: hairline rows, each weight coloured by its decision. */}
         <ul className="flex flex-col divide-y border-y">
           {lifts.map(entry => {
             const name = getMainLift(entry.liftId).name
             return (
               <li key={entry.liftId} className="flex flex-col gap-2.5 py-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="truncate text-base">{name}</span>
+                  <span className="truncate text-base font-medium">{name}</span>
                   <AdjustWeightDialog
                     liftName={name}
                     weightKg={entry.weightKg}
@@ -91,7 +90,8 @@ export function EditSessionDialog({
                       <Button
                         type="button"
                         variant="ghost"
-                        className="-mr-2 h-10 shrink-0 gap-1.5 rounded-[10px] px-2 hover:bg-muted dark:hover:bg-muted"
+                        size="md"
+                        className="-mr-2 px-2 hover:bg-muted dark:hover:bg-muted"
                         aria-label={`${name} ${entry.weightKg} kg`}
                         disabled={saving}
                       >
@@ -134,7 +134,7 @@ export function EditSessionDialog({
             const name = ASSISTANCE.find(x => x.id === a.exerciseId)?.name ?? a.exerciseId
             return (
               <li key={a.exerciseId} className="flex items-center justify-between gap-3 py-3">
-                <span className="truncate text-[15px] text-muted-foreground">{name}</span>
+                <span className="truncate text-sm text-muted-foreground">{name}</span>
                 <SetsStepper
                   name={name}
                   done={a.setsDone}

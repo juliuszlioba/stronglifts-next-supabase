@@ -4,44 +4,21 @@ import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SEGMENTED_GROUP_CLASS, SEGMENTED_ITEM_CLASS } from '@/components/ui/segmented'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
+import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
 import type { Decision } from '@/lib/domain/catalog'
 import { cn } from '@/lib/utils'
 
 /**
- * Pieces shared by the dialogs that review a session (Training summary, Edit last session),
- * drawn in the same vocabulary as the Last session list and the workout screen.
+ * Pieces shared by the dialogs that review a workout (Review workout, Edit last workout),
+ * drawn in the same vocabulary as the Last workout list and the workout screen.
  */
 
 const DECISIONS: Decision[] = ['reduce', 'keep', 'increase']
-
-const PRESSED_TEXT_CLASS: Record<Decision, string> = {
-  reduce: 'aria-pressed:text-danger',
-  keep: 'aria-pressed:text-warning',
-  increase: 'aria-pressed:text-primary',
-}
 
 /** The page's segmented track, sunk one step below the dialog surface so it still reads as a well. */
 export const WELL_CLASS = cn(SEGMENTED_GROUP_CLASS, 'bg-background')
 
 const STEP_BUTTON_CLASS = 'size-9 rounded-[7px] text-muted-foreground hover:bg-surface-3 hover:text-foreground'
-
-/** The weight as a big mono figure, coloured by the decision it leads to (as on the Last session list). */
-export function WeightFigure({ weightKg, decision }: { weightKg: number; decision: Decision }) {
-  return (
-    <span className="whitespace-nowrap">
-      <span
-        className={cn(
-          'text-2xl font-semibold tracking-tight tabular-nums transition-colors',
-          DECISION_TEXT_CLASS[decision],
-        )}
-      >
-        {weightKg}
-      </span>
-      <span className="ml-1 text-xs font-medium text-muted-foreground">kg</span>
-    </span>
-  )
-}
 
 /** Sets as on the workout screen: solid lime when done, an empty ring when not. The text is for screen readers. */
 export function SetRings({ done, total, className }: { done: number; total: number; className?: string }) {
@@ -115,7 +92,7 @@ export function SetsStepper({
   )
 }
 
-/** Decrease / Same / Increase as a segmented control; the pressed item takes its decision colour and dot. */
+/** Only the selected decision shows its colour and icon. */
 export function DecisionPicker({
   name,
   value,
@@ -146,10 +123,12 @@ export function DecisionPicker({
         <ToggleGroupItem
           key={decision}
           value={decision}
-          className={cn('flex-1 gap-1.5 px-2 text-[13px]', SEGMENTED_ITEM_CLASS, PRESSED_TEXT_CLASS[decision])}
+          className={cn(SEGMENTED_ITEM_CLASS, 'flex-1 px-1 text-[13px]')}
         >
-          <span aria-hidden className="hidden size-1.5 rounded-full bg-current group-aria-pressed/toggle:inline-block" />
-          {DECISION_LABEL[decision]}
+          <span className={cn('inline-flex items-center gap-0.5', value === decision && DECISION_TEXT_CLASS[decision])}>
+            {value === decision && <DecisionIcon decision={decision} className="size-3" />}
+            {DECISION_LABEL[decision]}
+          </span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

@@ -9,7 +9,7 @@ test('steps, clamps and shows plates', async () => {
   const onChange = vi.fn()
   const { rerender } = render(<AdjustWeightDialog liftName="Squat" weightKg={102.5} onChange={onChange} trigger={<button>open</button>} />)
   await userEvent.click(screen.getByText('open'))
-  expect(screen.getByText(/Adjust the weight for/)).toHaveTextContent('Squat')
+  expect(screen.getByRole('dialog', { name: 'Adjust weight' })).toHaveAccessibleDescription('Squat')
   expect(document.querySelectorAll('[data-plate]')).toHaveLength(3)          // 25,15,1.25
   await userEvent.click(screen.getByRole('button', { name: '+2.5' }))
   expect(onChange).toHaveBeenLastCalledWith(105)

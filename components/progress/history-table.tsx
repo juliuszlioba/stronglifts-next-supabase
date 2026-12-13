@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
-import { DECISION_GLYPH, DECISION_LABEL, DECISION_TEXT_CLASS } from '@/components/decision'
+import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -24,7 +24,7 @@ function shortDate(day: string): string {
 
 export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total: number }) {
   const titleId = useId()
-  // Older pages fetched with "Load more". A refresh after editing or deleting the last session
+  // Older pages fetched with "Load more". A refresh after editing or deleting the last workout
   // replaces `recent`; rows it now holds too are dropped here, so none shows twice.
   const [older, setOlder] = useState<WorkoutRecord[]>([])
   const [loading, setLoading] = useState(false)
@@ -43,7 +43,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
       setOlder(prev => [...prev, ...page])
     } catch (error) {
       console.error('loading history failed', error)
-      toast.error("Couldn't load more sessions — try again")
+      toast.error("Couldn't load more workouts — try again")
     } finally {
       setLoading(false)
     }
@@ -61,7 +61,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           History
         </h2>
-        <span className="eyebrow">{total} sessions</span>
+        <span className="eyebrow">{total} {total === 1 ? 'workout' : 'workouts'}</span>
       </div>
       {/* The Table component scrolls sideways inside its wrapper, so the page never does; the
           wrapper is focusable so keyboard users can scroll it too. */}
@@ -123,9 +123,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
                             <>
                               {entry.weightKg}
                               {/* The colour is backed by a shape and by text, so the decision never rests on colour alone. */}
-                              <span aria-hidden className="ml-0.5 inline-block w-2 text-[9px] align-middle">
-                                {DECISION_GLYPH[entry.decision]}
-                              </span>
+                              <DecisionIcon decision={entry.decision} className="inline-block size-3 align-middle" />
                               <span className="sr-only">, {DECISION_LABEL[entry.decision]}</span>
                             </>
                           ) : (
@@ -145,7 +143,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
             </TableBody>
           </Table>
           {rows.length < total && (
-            <Button variant="outline" className="self-center" onClick={loadMore} disabled={loading}>
+            <Button variant="outline" size="lg" className="self-center" onClick={loadMore} disabled={loading}>
               {loading && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
               Load more
             </Button>

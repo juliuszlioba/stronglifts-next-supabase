@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import {
   Dialog,
   DialogClose,
@@ -49,7 +50,8 @@ export function AdjustWeightDialog({
       key={step}
       type="button"
       variant="outline"
-      className="h-12 text-base tabular-nums"
+      size="lg"
+      className="px-1 tabular-nums"
       onClick={() => onChange(clampWeight(weightKg + step))}
     >
       {stepLabel(step)}
@@ -62,17 +64,10 @@ export function AdjustWeightDialog({
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Adjust weight</DialogTitle>
-          <DialogDescription>
-            Adjust the weight for <strong className="font-medium text-foreground">{liftName}</strong>.
-          </DialogDescription>
+          <DialogDescription>{liftName}</DialogDescription>
         </DialogHeader>
-        <output
-          aria-live="polite"
-          className="block text-center text-[56px] leading-none font-semibold tracking-tighter whitespace-nowrap tabular-nums"
-        >
-          {weightKg}
-          {/* The space lives in the small span so it stays narrow. */}
-          <span className="font-sans text-lg font-medium tracking-normal text-muted-foreground"> kg</span>
+        <output aria-live="polite" className="block text-center leading-none">
+          <WeightFigure weightKg={weightKg} size="editor" />
         </output>
         <div className="grid grid-cols-4 gap-2">{WEIGHT_STEPS.map(stepButton)}</div>
         <div className="flex flex-col gap-2">
@@ -113,7 +108,7 @@ export function AdjustWeightDialog({
           </div>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button type="button" className="h-13 w-full rounded-xl text-base" />}>Done</DialogClose>
+          <DialogClose render={<Button type="button" size="lg" className="w-full" />}>Done</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

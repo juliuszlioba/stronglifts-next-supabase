@@ -1,22 +1,13 @@
 'use client'
 
-import { DECISION_LABEL, DECISION_PILL_CLASS, DECISION_TEXT_CLASS } from '@/components/decision'
+import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
+import { WeightFigure } from '@/components/weight/weight-figure'
+import { workoutDescription } from '@/components/progress/format'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { ASSISTANCE, getMainLift } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
-
-/** "2026-11-26" → "Thursday, November 26, 2026", read as a local calendar date. */
-function longDay(day: string): string {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
 
 export function SessionDialog({
   workout,
@@ -31,18 +22,18 @@ export function SessionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Workout summary</DialogTitle>
-          <DialogDescription>{longDay(workout.day)}</DialogDescription>
+          <DialogTitle>Workout summary</DialogTitle>
+          <DialogDescription>{workoutDescription(workout)}</DialogDescription>
         </DialogHeader>
         <ul className="flex flex-col divide-y divide-border">
           {workout.lifts.map(entry => (
             <li
               key={entry.liftId}
-              className="grid min-h-11 grid-cols-[1fr_auto_auto] items-center gap-x-3 py-1.5 text-[15px] leading-tight"
+              className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-1.5 text-sm leading-tight min-[400px]:grid-cols-[1fr_auto_auto]"
             >
-              <span className="min-w-0">{getMainLift(entry.liftId).name}</span>
-              <span className="text-right tabular-nums">
-                <span className={cn('font-semibold', DECISION_TEXT_CLASS[entry.decision])}>{entry.weightKg} kg</span>
+              <span className="text-base font-medium">{getMainLift(entry.liftId).name}</span>
+              <span className="tabular-nums max-[400px]:row-start-2 min-[400px]:text-right">
+                <WeightFigure size="inline" weightKg={entry.weightKg} decision={entry.decision} />
                 <span className="text-muted-foreground">
                   {' · '}
                   {entry.setsDone}/{entry.setsTotal} sets
@@ -50,10 +41,11 @@ export function SessionDialog({
               </span>
               <span
                 className={cn(
-                  'w-20 rounded-full py-0.5 text-center text-xs font-medium',
-                  DECISION_PILL_CLASS[entry.decision],
+                  'flex w-20 items-center justify-center gap-1 rounded-full bg-current/12 py-0.5 text-xs font-medium max-[400px]:col-start-2 max-[400px]:row-span-2 max-[400px]:row-start-1',
+                  DECISION_TEXT_CLASS[entry.decision],
                 )}
               >
+                <DecisionIcon decision={entry.decision} className="size-3" />
                 {DECISION_LABEL[entry.decision]}
               </span>
             </li>

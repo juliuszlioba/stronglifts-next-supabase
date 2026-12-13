@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ChevronRight, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import { Spinner } from '@/components/ui/spinner'
 import { AdjustWeightDialog } from '@/components/weight/adjust-weight-dialog'
 import { WORKOUT_TYPE_LABEL, liftsFor, type WorkoutType } from '@/lib/domain/catalog'
@@ -14,9 +15,9 @@ import type { DraftSync } from '@/lib/draft/use-draft-sync'
 import { cn } from '@/lib/utils'
 
 const START_LABEL: Record<WorkoutType, string> = {
-  workout_a: 'Start Workout A',
-  workout_b: 'Start Workout B',
-  workout_c: 'Start Custom workout',
+  workout_a: 'Start workout A',
+  workout_b: 'Start workout B',
+  workout_c: 'Start custom workout',
 }
 
 export function NextWorkoutCard({
@@ -26,7 +27,7 @@ export function NextWorkoutCard({
 }: {
   plan: Plan
   sync: DraftSync
-  /** False when the welcome card already offers "Start Workout A". */
+  /** False when the welcome card already offers "Start workout A". */
   showStart?: boolean
 }) {
   const titleId = useId()
@@ -52,12 +53,12 @@ export function NextWorkoutCard({
   return (
     <section aria-labelledby={titleId} className="flex min-w-0 flex-col rounded-[2rem] bg-primary p-5 text-primary-foreground lg:p-6">
       <div className="flex min-h-6 flex-wrap items-center gap-2 font-semibold">
-        <span className="mr-auto" aria-hidden>Up Next</span>
+        <span className="mr-auto" aria-hidden>Up next</span>
         {syncState === 'error' && <span className="text-sm">Not synced</span>}
         {inProgress && <span className="text-sm">Workout in progress</span>}
       </div>
       <h2 id={titleId} className="mt-1 text-4xl leading-11 font-bold tracking-tight lg:text-[44px] lg:leading-12">
-        <span className="sr-only">Up Next: </span>
+        <span className="sr-only">Up next: </span>
         {WORKOUT_TYPE_LABEL[draft.type]}
       </h2>
       <p className="mt-1 leading-6">{lifts.length} lifts · {sets} sets</p>
@@ -82,8 +83,7 @@ export function NextWorkoutCard({
                     </span>{' '}
                     <span className="-ml-2 flex items-center gap-3 rounded-xl py-1.5 pl-2 transition-colors group-hover/row:bg-black/10 group-focus-visible/row:bg-black/10">
                       <span className="whitespace-nowrap">
-                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{entry.weightKg}</span>{' '}
-                        <span className="text-sm font-medium lg:text-base">kg</span>
+                        <WeightFigure weightKg={entry.weightKg} inverse />
                         {/* The dot's meaning, for screen readers: "Squat 105 kg, adjusted". */}
                         {adjusted && <span className="sr-only">, adjusted</span>}
                       </span>
@@ -105,18 +105,18 @@ export function NextWorkoutCard({
             <Link
               href="/workout"
               className={cn(
-                buttonVariants(),
-                'h-13 w-full rounded-xl bg-primary-foreground text-base text-primary hover:bg-primary-foreground/85 focus-visible:ring-primary-foreground/40',
+                buttonVariants({ size: 'lg' }),
+                'w-full bg-primary-foreground text-primary hover:bg-primary-foreground/85 focus-visible:ring-primary-foreground/40',
               )}
             >
-              {inProgress ? 'Continue' : START_LABEL[draft.type]}
+              {inProgress ? 'Continue workout' : START_LABEL[draft.type]}
             </Link>
           )}
           {canReset && (
             <Button
               variant="ghost"
               size="lg"
-              className="w-full px-3 text-[15px] text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto dark:hover:bg-primary-foreground/10"
+              className="w-full px-3 text-primary-foreground/75 hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto dark:hover:bg-primary-foreground/10"
               onClick={reset}
               disabled={resetting}
             >

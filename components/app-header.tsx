@@ -25,7 +25,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Logo() {
   return (
-    <Link href="/" className="mr-auto flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
+    <Link href="/" className="mr-auto flex items-center gap-2.5 text-base font-semibold tracking-tight">
       <BrandMark />
       {/* Phones show the mark alone so the bar fits 320 px; the name stays for screen readers. */}
       <span className="max-sm:sr-only">Stronglifts</span>
@@ -62,7 +62,9 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
           Progress
         </Link>
         <Link href="/workout" className={cn(buttonVariants(), 'ml-1.5 px-3.5')}>
-          {inProgress ? 'Continue' : 'Start workout'}
+          {inProgress ? (
+            <span>Continue<span className="max-[360px]:sr-only"> workout</span></span>
+          ) : 'Start workout'}
         </Link>
         <Button
           variant="ghost"

@@ -3,6 +3,7 @@
 import { useId, type ReactElement } from 'react'
 import { Area, AreaChart, CartesianGrid, ReferenceDot, XAxis, YAxis } from 'recharts'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import { xDomain, yAxis, type LiftPoint } from '@/lib/domain/chart'
 
 // The recharts half of a lift card. It is loaded on its own, in the browser only (see
@@ -82,7 +83,7 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: Readonl
     <div className="grid gap-0.5 rounded-lg bg-popover px-2.5 py-1.5 text-xs shadow-xl ring-1 ring-line-strong">
       <div className="font-medium">{tooltipDate(p.t)}</div>
       <div className="text-muted-foreground tabular-nums">
-        <span className="font-medium text-foreground">{p.weightKg}kg</span> · {p.setsDone}/{p.setsTotal} sets
+        <span className="text-foreground"><WeightFigure size="inline" weightKg={p.weightKg} /></span> · {p.setsDone}/{p.setsTotal} sets
       </div>
     </div>
   )

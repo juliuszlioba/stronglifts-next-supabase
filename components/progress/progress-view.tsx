@@ -20,11 +20,11 @@ export function ProgressView({ progress, serverDraft }: { progress: ProgressData
   const last = recent[0]
   const welcome = !last && !isInProgress(sync.draft)
   // Same source as the Next card, so "next {w}kg" always matches it.
-  // Editing or deleting the last session changes the plan: a pending draft follows it, except for
+  // Editing or deleting the last workout changes the plan: a pending draft follows it, except for
   // weights the user set by hand. Without a draft the Next card is the plan itself.
   function onLastChanged(next: WorkoutRecord | null) {
     if (!sync.persisted || !last) return
-    // planHistory starts with the last session and holds every older workout the plan can fall back on.
+    // planHistory starts with the last workout and holds every older workout the plan can fall back on.
     const nextHistory = next ? [next, ...planHistory.slice(1)] : planHistory.slice(1)
     sync.dispatch({ kind: 'rebase', from: plan, to: computePlan(nextHistory) })
   }
@@ -36,7 +36,7 @@ export function ProgressView({ progress, serverDraft }: { progress: ProgressData
     <div className="flex flex-col gap-12">
       {/*
         DOM order is the phone order: Next stacks first. With no history the welcome card
-        comes above Next on a phone and takes the Last session slot on desktop.
+        comes above Next on a phone and takes the Last workout slot on desktop.
       */}
       <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
         {welcome && <EmptyState />}

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { CloudUpload } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
-import { DecisionPicker, SetRings, WeightFigure } from '@/components/session-rows'
+import { DecisionPicker, SetRings } from '@/components/session-rows'
 import { saveWorkout, workoutExists } from '@/lib/data/mutations'
 import { ASSISTANCE, MAIN_LIFTS } from '@/lib/domain/catalog'
 import { summaryItems, toLocalDay, toSavePayload, type Draft, type DraftAction } from '@/lib/domain/draft'
@@ -95,18 +96,18 @@ export function SummaryDialog({
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent showCloseButton={!saving}>
         <DialogHeader>
-          <DialogTitle>Training summary</DialogTitle>
-          <DialogDescription>Review your completed exercises and sets for today&apos;s training.</DialogDescription>
+          <DialogTitle>Review workout</DialogTitle>
+          <DialogDescription>Check your sets and choose how each weight should change next time.</DialogDescription>
         </DialogHeader>
 
-        {/* Same rows as Edit last session: hairlines, the weight coloured by its decision, sets as rings. */}
+        {/* Same rows as Edit last workout: hairlines, the weight coloured by its decision, sets as rings. */}
         <ul className="flex flex-col divide-y border-y">
           {items.map(item => {
             if (item.kind === 'assistance') {
               const name = nameOf(item.exerciseId)
               return (
                 <li key={item.exerciseId} className="flex items-center justify-between gap-3 py-3">
-                  <span className="truncate text-[15px] text-muted-foreground">{name}</span>
+                  <span className="truncate text-sm text-muted-foreground">{name}</span>
                   <SetRings done={item.setsDone} total={item.setsTotal} />
                 </li>
               )
@@ -115,7 +116,7 @@ export function SummaryDialog({
             return (
               <li key={item.liftId} className="flex flex-col gap-2.5 py-4">
                 <div className="flex items-center gap-3">
-                  <span className="min-w-0 truncate text-base">{name}</span>
+                  <span className="min-w-0 truncate text-base font-medium">{name}</span>
                   <SetRings done={item.setsDone} total={item.setsTotal} className="mr-auto" />
                   <WeightFigure weightKg={item.weightKg} decision={item.decision} />
                 </div>
@@ -147,14 +148,14 @@ export function SummaryDialog({
           >
             Continue workout
           </Button>
-          {/* The text stays "Save" so the visible label and the accessible name always match; the spinner shows progress. */}
+          {/* The text stays "Save workout" so the visible label and the accessible name always match; the spinner shows progress. */}
           <Button size="lg" className="sm:min-w-24" aria-busy={saving} disabled={saving} onClick={save}>
             {saving ? (
               <Spinner aria-hidden role={undefined} aria-label={undefined} />
             ) : (
               <CloudUpload aria-hidden />
             )}
-            Save
+            Save workout
           </Button>
         </DialogFooter>
       </DialogContent>

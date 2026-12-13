@@ -3,6 +3,8 @@
 import { useId } from 'react'
 import dynamic from 'next/dynamic'
 import { Maximize2 } from 'lucide-react'
+import { DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import { DialogTitle } from '@/components/ui/dialog'
 import type { MainLift } from '@/lib/domain/catalog'
 import type { LiftPoint } from '@/lib/domain/chart'
@@ -49,6 +51,7 @@ export function LiftChartCard({
   const first = points[0]
   const last = points[points.length - 1]
   const step = nextKg - last.weightKg
+  const direction = step > 0 ? 'increase' : step < 0 ? 'reduce' : 'keep'
 
   return (
     <article
@@ -60,13 +63,13 @@ export function LiftChartCard({
       {/* No card: the text sits on the page and the graph runs the full width of its column. */}
       {expanded ? (
         // The dialog supplies the close button, so leave room for it on the right.
-        <DialogTitle id={titleId} className="truncate pr-10 text-base font-medium">
+        <DialogTitle id={titleId} className="truncate pr-10">
           {lift.name}
         </DialogTitle>
       ) : (
         <h3
           id={titleId}
-          className={`min-w-0 truncate text-[13px] font-medium ${selected ? 'text-primary' : 'text-muted-foreground'}`}
+          className={`min-w-0 truncate text-sm font-medium ${selected ? 'text-primary' : 'text-muted-foreground'}`}
         >
           {onToggle ? (
             // Keyboard path; a mouse click anywhere on the card bubbles to the section.
@@ -86,14 +89,10 @@ export function LiftChartCard({
           )}
         </h3>
       )}
-      <p className="flex items-baseline gap-1 tabular-nums">
-        <span className={`leading-none font-semibold tracking-tight ${expanded ? 'text-4xl' : 'text-3xl'}`}>
-          {last.weightKg}
-        </span>
-        <span className="text-sm text-muted-foreground">kg</span>
-      </p>
+      <WeightFigure weightKg={last.weightKg} size={expanded ? 'expanded' : 'chart'} />
       <p className="mt-1 text-xs tabular-nums">
-        <span className={step > 0 ? 'text-primary' : step < 0 ? 'text-danger' : 'text-warning'}>
+        <span className={DECISION_TEXT_CLASS[direction]}>
+          <DecisionIcon decision={direction} className="mr-0.5 inline-block size-3 align-middle" />
           Next {nextKg} kg
         </span>
         <span className="text-muted-foreground"> · {formatStep(step)}</span>

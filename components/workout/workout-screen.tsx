@@ -92,10 +92,10 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <h1 className="mr-auto text-[26px] leading-tight font-semibold tracking-tight">
-          <span className="text-primary">{date ?? 'Today'}</span> Training
+        <h1 className="mr-auto text-2xl leading-tight font-semibold tracking-tight">
+          {WORKOUT_TYPE_LABEL[draft.type]} <span className="text-primary">{date ?? 'Today'}</span>
         </h1>
-        <p className="text-[13px] whitespace-nowrap text-foreground/80 tabular-nums">
+        <p className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
           {setsDone} of {sets.length} sets
         </p>
         {/* Pending and failed differ in words, not just colour. */}
@@ -172,10 +172,10 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
       </ul>
 
       <div className="mt-6 flex flex-col gap-1.5">
-        <Button className="h-13 w-full rounded-xl text-base" onClick={() => setSummaryOpen(true)}>
+        <Button size="lg" className="w-full" onClick={() => setSummaryOpen(true)}>
           Finish workout
         </Button>
-        <Button variant="ghost" className="h-11 w-full text-muted-foreground" onClick={() => setConfirmOpen(true)}>
+        <Button variant="ghost" size="lg" className="w-full text-muted-foreground" onClick={() => setConfirmOpen(true)}>
           <Trash2 aria-hidden />
           Discard workout
         </Button>
@@ -185,7 +185,7 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Discard this workout?</DialogTitle>
-            <DialogDescription>Ticked sets and adjusted weights go back to the plan.</DialogDescription>
+            <DialogDescription>This clears your completed sets and restores the planned weights.</DialogDescription>
           </DialogHeader>
           {discardError && (
             <p role="alert" className="-my-2 text-sm text-destructive">
@@ -193,12 +193,12 @@ export function WorkoutScreen({ plan, serverDraft }: { plan: Plan; serverDraft: 
             </p>
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" className="h-11 sm:min-w-24" disabled={discarding} />}>
-              Keep
+            <DialogClose render={<Button variant="outline" size="lg" className="sm:min-w-24" disabled={discarding} />}>
+              Cancel
             </DialogClose>
-            <Button variant="destructive" className="h-11 sm:min-w-24" onClick={confirmDiscard} disabled={discarding}>
+            <Button variant="destructive" size="lg" className="sm:min-w-24" onClick={confirmDiscard} disabled={discarding}>
               {discarding && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
-              Discard
+              Discard workout
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -2,9 +2,10 @@
 
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowDownRight, ArrowUpRight, History, Minus, Pencil, Trash2 } from 'lucide-react'
+import { History, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { WeightFigure } from '@/components/weight/weight-figure'
 import {
   Dialog,
   DialogClose,
@@ -15,15 +16,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
-import { DECISION_LABEL } from '@/components/decision'
+import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
 import { EditSessionDialog } from '@/components/progress/edit-session-dialog'
 import { shortDay } from '@/components/progress/format'
 import { deleteLastWorkout } from '@/lib/data/mutations'
 import { ASSISTANCE, WORKOUT_TYPE_LABEL, getMainLift } from '@/lib/domain/catalog'
 import type { WorkoutRecord } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
-
-const decisionIcons = { increase: ArrowUpRight, keep: Minus, reduce: ArrowDownRight }
 
 export function LastSessionCard({
   workout,
@@ -77,21 +76,21 @@ export function LastSessionCard({
       <div className="flex items-start justify-between gap-2">
         <h2 id={titleId}>
           <span className="flex items-center gap-2 leading-6 font-semibold text-muted-foreground">
-            <History className="size-4" aria-hidden /> Last session
+            <History className="size-4" aria-hidden /> Last workout
           </span>
           <span className="mt-1 block text-3xl leading-11 font-bold tracking-tight lg:text-4xl lg:leading-12">
             {WORKOUT_TYPE_LABEL[workout.type]}
           </span>
         </h2>
         <div className="-mt-1.5 -mr-2 flex shrink-0 gap-1 text-muted-foreground">
-          <Button variant="ghost" size="icon" aria-label="Edit last session" title="Edit" onClick={() => setEditOpen(true)}>
+          <Button variant="ghost" size="icon" aria-label="Edit last workout" title="Edit last workout" onClick={() => setEditOpen(true)}>
             <Pencil aria-hidden />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Delete last session"
-            title="Delete"
+            aria-label="Delete last workout"
+            title="Delete last workout"
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 aria-hidden />
@@ -103,7 +102,6 @@ export function LastSessionCard({
       </p>
       <ul className="mt-4 divide-y border-t lg:mt-5">
         {workout.lifts.map(entry => {
-          const Icon = decisionIcons[entry.decision]
           return (
             <li
               key={entry.liftId}
@@ -113,15 +111,12 @@ export function LastSessionCard({
                 <div className="leading-tight font-semibold lg:text-lg">{getMainLift(entry.liftId).name}</div>
                 <div className="text-sm text-muted-foreground">{entry.setsDone}/{entry.setsTotal} sets</div>
               </div>
-              <span className="text-xl font-semibold tracking-tight tabular-nums lg:text-2xl">
-                {entry.weightKg} <span className="text-sm font-medium tracking-normal text-muted-foreground lg:text-base">kg</span>
-              </span>
+              <WeightFigure weightKg={entry.weightKg} decision={entry.decision} />
               <span className={cn(
                 'flex items-center justify-end gap-1 text-sm font-semibold lg:text-base',
-                entry.decision === 'increase' && 'text-emerald-400',
-                entry.decision === 'reduce' && 'text-danger',
+                DECISION_TEXT_CLASS[entry.decision],
               )}>
-                <Icon className="size-4" aria-hidden />
+                <DecisionIcon decision={entry.decision} className="size-4" />
                 {DECISION_LABEL[entry.decision]}
               </span>
             </li>
@@ -132,7 +127,7 @@ export function LastSessionCard({
       <div className="mt-auto pt-4">
         <a
           href="#history"
-          className={cn(buttonVariants({ variant: 'secondary' }), 'h-13 w-full rounded-xl text-base')}
+          className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full')}
         >
           View history
         </a>
@@ -155,10 +150,10 @@ export function LastSessionCard({
       <Dialog open={deleteOpen} onOpenChange={changeDeleteOpen}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Delete this session?</DialogTitle>
+            <DialogTitle>Delete this workout?</DialogTitle>
             <DialogDescription>
-              {WORKOUT_TYPE_LABEL[workout.type]} on {shortDay(workout.day)} is removed from your history, and the next
-              workout is planned from the session before it. This can&apos;t be undone.
+              {WORKOUT_TYPE_LABEL[workout.type]} on {shortDay(workout.day)} will be permanently removed from your history.
+              Your next workout will be based on the previous one.
             </DialogDescription>
           </DialogHeader>
           {deleteError && (
@@ -167,12 +162,12 @@ export function LastSessionCard({
             </p>
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" className="h-11 sm:min-w-24" disabled={deleting} />}>
-              Keep
+            <DialogClose render={<Button variant="outline" size="lg" className="sm:min-w-24" disabled={deleting} />}>
+              Cancel
             </DialogClose>
-            <Button variant="destructive" className="h-11 sm:min-w-24" onClick={confirmDelete} disabled={deleting}>
+            <Button variant="destructive" size="lg" className="sm:min-w-24" onClick={confirmDelete} disabled={deleting}>
               {deleting && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
-              Delete
+              Delete workout
             </Button>
           </DialogFooter>
         </DialogContent>

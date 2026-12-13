@@ -55,7 +55,7 @@ const scenes: Scene[] = [
       await page.getByRole('button', { name: 'Bench Press all sets' }).click()
       for (const n of [1, 2, 3, 4]) await page.getByRole('button', { name: `Barbell Row set ${n}` }).click()
       await page.getByRole('button', { name: 'Finish' }).click()
-      await page.getByRole('dialog', { name: 'Training summary' }).waitFor()
+      await page.getByRole('dialog', { name: 'Review workout' }).waitFor()
     },
   },
   {
