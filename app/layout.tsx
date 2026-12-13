@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={cn('dark h-full antialiased font-sans', urbanist.variable)}>
+    <html lang="en" className={cn('dark h-full antialiased', urbanist.className, urbanist.variable)}>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster />
