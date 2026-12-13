@@ -131,6 +131,7 @@ pnpm test:e2e    # Playwright (mobile and desktop); needs local Supabase running
 The database functions have their own SQL tests:
 
 - `supabase/tests/save_workout.sql` checks that `save_workout` is idempotent.
+- `supabase/tests/workout_reminders.sql` checks reminder timing, cancellation, retries and the queued Resend request without sending email.
 - `supabase/tests/edit_last_workout.sql` checks that `update_last_workout` and `delete_last_workout` refuse anything but the latest session.
 
 Run them against the local database after a reset; the comments at the top of each file give the command.
@@ -158,6 +159,20 @@ Other checks: `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build`.
 
 4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on the host (for example Vercel), using the values from **Dashboard → Project Settings → API**.
 5. Check that sign-ups are disabled in **Dashboard → Authentication → Sign In / Providers**.
+
+### Optional workout reminders
+
+The first checked set synced to Supabase starts a two-hour timer. Weight changes and opening the workout screen alone do nothing. Later sets keep the original deadline. Saving, discarding or unchecking every set before delivery cancels the reminder. Offline changes take effect when synced.
+
+After pushing the migrations, add these secrets in **Supabase Dashboard → Vault** on the production project. Leave them unset locally to disable delivery.
+
+| Vault name | Value |
+| --- | --- |
+| `resend_api_key` | A Resend API key with sending access |
+| `workout_reminder_from` | A sender on your verified Resend domain, such as `StrongLifts <workouts@example.com>` |
+| `workout_app_url` | The deployed app origin, such as `https://lifts.example.com` |
+
+Supabase Cron runs `workout-reminders` every minute. It sends one email to the account's confirmed email address with a link to `/workout`. Failed or unconfirmed requests retry every five minutes with the same Resend idempotency key. Reminders expire one hour after the deadline. Check Supabase Cron for job runs and Resend for delivery status.
 
 ## Project structure
 
