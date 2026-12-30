@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import Image from 'next/image'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Activity } from '@/lib/domain/garmin'
 
 type Result = {
   link: string | null
+  photo?: string
   activities?: Activity[]
   unavailable?: boolean
   conflict?: boolean
@@ -22,7 +24,27 @@ async function request(id: string, action: string, activity?: string): Promise<R
   return response.json()
 }
 
-export function GarminLink({ id }: { id: string }) {
+function GarminPhoto({ id, activity }: { id: string; activity: string }) {
+  const [photo, setPhoto] = useState<string>()
+  useEffect(() => {
+    let active = true
+    request(id, 'photo', activity).then(data => {
+      if (active && data?.photo) setPhoto(data.photo)
+    }).catch(() => {}) // Keep the summary usable offline.
+    return () => { active = false }
+  }, [id, activity])
+
+  if (!photo) return null
+  return (
+    <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
+      <Image src={photo} alt="Workout photo from Garmin Connect" fill unoptimized
+        className="object-contain" referrerPolicy="no-referrer" onError={() => setPhoto(undefined)} />
+    </div>
+  )
+}
+
+export function GarminLink({ id, onLinkChange }: { id: string; onLinkChange?: (link: string) => void }) {
+  const reportMatch = useEffectEvent((link: string) => onLinkChange?.(link))
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -30,7 +52,9 @@ export function GarminLink({ id }: { id: string }) {
   useEffect(() => {
     let active = true
     request(id, 'auto').then(data => {
-      if (active) setResult(data)
+      if (!active) return
+      setResult(data)
+      if (data?.link != null) reportMatch(data.link)
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [id])
@@ -39,7 +63,9 @@ export function GarminLink({ id }: { id: string }) {
     setBusy(true)
     setFailed(false)
     try {
-      setResult(await request(id, action, activity))
+      const data = await request(id, action, activity)
+      setResult(data)
+      if (data?.link != null) onLinkChange?.(data.link)
     } catch {
       setFailed(true)
     } finally {
@@ -63,6 +89,7 @@ export function GarminLink({ id }: { id: string }) {
           {busy ? 'Working…' : choices || failed || result?.unavailable ? 'Refresh' : link ? 'Edit link' : 'Link activity'}
         </Button>
       </div>
+      {link && <GarminPhoto key={link} id={id} activity={link} />}
       <p role="status" className="text-muted-foreground empty:hidden">
         {failed || result?.unavailable ? 'Couldn’t update Garmin Connect. Try again.'
           : result?.conflict ? 'Already linked to another workout. Unlink it there first.'

@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 const base = 'https://personal.connectapi.garmin.com'
 let cached: { token: string; until: number } | undefined
 
-async function search(day: string, key: string): Promise<Activity[]> {
+async function garmin(url: URL, key: string) {
   const signal = AbortSignal.timeout(8000)
   if (!cached || cached.until <= Date.now()) {
     const response = await fetch(base + '/personalapitoken-service/personal-api/personal-api-key/token', {
@@ -13,13 +13,18 @@ async function search(day: string, key: string): Promise<Activity[]> {
     if (!response.ok) throw new Error('Garmin authentication failed')
     cached = { token: (await response.text()).trim(), until: Date.now() + 23 * 3600000 }
   }
-  const url = new URL('/activitylist-service/activities/search/activities', base)
-  url.search = new URLSearchParams({ startDate: day, endDate: day }).toString()
   const response = await fetch(url, {
     headers: { Authorization: 'Bearer ' + cached.token }, cache: 'no-store', signal,
   })
   if (response.status === 401) cached = undefined
-  if (!response.ok) throw new Error('Garmin search failed')
+  if (!response.ok) throw new Error('Garmin request failed')
+  return response
+}
+
+async function search(day: string, key: string): Promise<Activity[]> {
+  const url = new URL('/activitylist-service/activities/search/activities', base)
+  url.search = new URLSearchParams({ startDate: day, endDate: day }).toString()
+  const response = await garmin(url, key)
   const rows: {
     activityId: number; activityName: string; startTimeLocal: string
     activityType: { typeKey: string }; duration: number
@@ -44,6 +49,22 @@ export async function POST(request: Request) {
     .eq('id', body.id).eq('user_id', user.id).single()
   if (error) return new Response(null, { status: 500 })
   const current = workout.garmin_activity_id
+  if (body.action === 'photo') {
+    if (!current || current !== body.activity) return new Response(null, { status: 204 })
+    try {
+      // The list's hasImages flag can be false even for activities with photos.
+      const response = await garmin(new URL('/activity-service/activity/' + current, base), key)
+      const details = await response.json()
+      const image = details.metadataDTO?.activityImages?.[0]
+      const photo = image?.mediumUrl || image?.url
+      if (photo && new URL(photo).origin === 'https://garmin-connect-prod.s3.amazonaws.com') {
+        return Response.json({ link: current, photo }, { headers: { 'Cache-Control': 'private, no-store' } })
+      }
+    } catch {
+      // Photos are optional and should never interrupt the summary.
+    }
+    return new Response(null, { status: 204 })
+  }
   if (body.action === 'auto' && current !== null) return Response.json({ link: current })
 
   let activities: Activity[] = []

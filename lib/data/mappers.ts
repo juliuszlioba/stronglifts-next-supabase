@@ -7,14 +7,14 @@ type Tables = Database['public']['Tables']
 
 /** The columns a WorkoutRecord is built from; select with this so no other column is fetched. */
 export const WORKOUT_COLUMNS =
-  'id, day, workout_type, created_at, workout_exercises(exercise_id, weight_kg, sets_done, sets_total, decision)'
+  'id, day, workout_type, created_at, garmin_activity_id, workout_exercises(exercise_id, weight_kg, sets_done, sets_total, decision)'
 
 /** History rows sent to the browser at once, and per "Load more". */
 export const HISTORY_PAGE_SIZE = 20
 
 type ExerciseRow = Tables['workout_exercises']['Row']
 
-export type WorkoutRow = Pick<Tables['workouts']['Row'], 'id' | 'day' | 'workout_type' | 'created_at'> & {
+export type WorkoutRow = Pick<Tables['workouts']['Row'], 'id' | 'day' | 'workout_type' | 'created_at' | 'garmin_activity_id'> & {
   workout_exercises: Pick<ExerciseRow, 'exercise_id' | 'weight_kg' | 'sets_done' | 'sets_total' | 'decision'>[]
 }
 
@@ -47,6 +47,7 @@ export function toWorkoutRecord(row: WorkoutRow): WorkoutRecord {
     day: row.day,
     type: row.workout_type as WorkoutType,
     createdAt: row.created_at,
+    garminActivityId: row.garmin_activity_id,
     lifts,
     assistance,
   }

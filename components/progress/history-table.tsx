@@ -32,6 +32,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
   // Kept after closing so the dialog can animate out with its content.
   const [selected, setSelected] = useState<WorkoutRecord | null>(null)
   const [open, setOpen] = useState(false)
+  const [links, setLinks] = useState<Record<string, string>>({})
   const recentIds = new Set(recent.map(w => w.id))
   const rows = [...recent, ...older.filter(w => !recentIds.has(w.id))]
 
@@ -86,6 +87,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
             </TableHeader>
             <TableBody>
               {rows.map(workout => {
+                const activity = links[workout.id] ?? workout.garminActivityId
                 const accDone = workout.assistance.some(a => a.setsDone > 0)
                 return (
                   <TableRow key={workout.id} className="h-11 cursor-pointer hover:bg-card" onClick={() => openSession(workout)}>
@@ -101,6 +103,21 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
                       >
                         {shortDate(workout.day)}
                       </Button>
+                      {activity && (
+                        <a
+                          href={`https://connect.garmin.com/modern/activity/${activity}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View ${shortDate(workout.day)} workout on Garmin Connect`}
+                          title="View on Garmin Connect"
+                          className="inline-flex size-8 items-center justify-center rounded-md align-middle text-primary hover:bg-muted"
+                          onClick={event => event.stopPropagation()}
+                        >
+                          <svg viewBox="0 0 24 16" className="w-4" fill="#007cc3" aria-hidden="true">
+                            <path d="M10.8 1.2Q12-.4 13.2 1.2L23 14Q24 15.5 22 15.5H2Q0 15.5 1 14Z" />
+                          </svg>
+                        </a>
+                      )}
                     </TableCell>
                     <TableCell>
                       <span
@@ -153,7 +170,14 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
           )}
         </div>
       )}
-      {selected && <SessionDialog workout={selected} open={open} onOpenChange={setOpen} />}
+      {selected && (
+        <SessionDialog
+          workout={selected}
+          open={open}
+          onOpenChange={setOpen}
+          onGarminChange={link => setLinks(prev => ({ ...prev, [selected.id]: link }))}
+        />
+      )}
     </section>
   )
 }

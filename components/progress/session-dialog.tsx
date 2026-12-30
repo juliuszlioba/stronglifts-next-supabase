@@ -14,8 +14,10 @@ export function SessionDialog({
   workout,
   open,
   onOpenChange,
+  onGarminChange,
 }: {
   workout: WorkoutRecord
+  onGarminChange?: (link: string) => void
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -64,7 +66,7 @@ export function SessionDialog({
             </ul>
           </>
         )}
-        {open && <GarminLink key={workout.id} id={workout.id} />}
+        {open && <GarminLink key={workout.id} id={workout.id} onLinkChange={onGarminChange} />}
       </DialogContent>
     </Dialog>
   )

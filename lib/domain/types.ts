@@ -20,6 +20,7 @@ export interface WorkoutRecord {
   day: string
   type: WorkoutType
   createdAt: string
+  garminActivityId?: string | null
   lifts: LiftEntry[]
   assistance: AssistanceEntry[]
 }
