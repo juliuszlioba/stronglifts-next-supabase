@@ -10,8 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:seed": "tsx scripts/convert-convex.ts",
     "screenshots": "tsx scripts/screenshots.ts",
+    "db:backup": "tsx scripts/backup-remote.ts",
     "db:types": "supabase gen types typescript --local > lib/database.types.ts"
   },
   "dependencies": {

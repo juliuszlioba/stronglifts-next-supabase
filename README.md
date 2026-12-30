@@ -121,8 +121,21 @@ Local development and automated tests work without a Resend account. Only [live 
 | `pnpm test` | Run the Vitest unit tests |
 | `pnpm test:e2e` | Run the Playwright tests |
 | `pnpm db:seed` | Generate `supabase/seed.sql` from the Convex export |
+| `pnpm db:backup` | Save the linked remote project's public data to a timestamped SQL file |
 | `pnpm db:types` | Regenerate `lib/database.types.ts` after a schema change |
 | `pnpm screenshots [scene...]` | Recapture the README screenshots, or only the named ones such as `login` (needs the seed loaded and `pnpm dev` running) |
+
+## Remote data backup
+
+Sign in with `pnpm supabase login` and link the intended project with
+`pnpm supabase link --project-ref <project-ref>`. Run `pnpm db:backup` to
+save workouts, exercises and drafts in `supabase/backups/seed-<UTC timestamp>.sql`.
+These files contain personal data and are ignored by Git. The local
+`supabase/seed.sql` stays unchanged.
+
+The dump includes only public table data. It excludes Auth accounts and
+private reminder state. Restore into empty tables with the migrations applied
+and matching Auth user IDs already present.
 
 ## Testing
 
