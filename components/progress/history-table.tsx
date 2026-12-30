@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
+import { WorkoutMonth } from '@/components/progress/workout-calendar'
 import { SessionDialog } from '@/components/progress/session-dialog'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -57,7 +58,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
   return (
     // Not a named section: the table's scroll container below is the region named "History".
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 id={titleId} className="text-xl font-semibold tracking-tight">
           History
         </h1>
@@ -67,6 +68,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
         <p className="text-sm text-muted-foreground">Your workouts will appear here after you save them.</p>
       ) : (
         <div className="flex flex-col gap-4">
+          <WorkoutMonth rows={rows} total={total} onOpen={openSession} />
           <Table className="tabular-nums" regionLabelledBy={titleId}>
             <TableHeader>
               <TableRow className="border-line-strong hover:bg-transparent">
@@ -105,7 +107,7 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
                         role="img"
                         aria-label={WORKOUT_TYPE_LABEL[workout.type]}
                         title={WORKOUT_TYPE_LABEL[workout.type]}
-                        className="inline-flex size-6 items-center justify-center rounded-md bg-primary/12 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20"
+                        className="inline-flex size-6 items-center justify-center rounded-md bg-primary/12 text-xs font-semibold text-primary"
                       >
                         {TYPE_LETTER[workout.type]}
                       </span>

@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { HISTORY_PAGE_SIZE, WORKOUT_COLUMNS, toDraft, toWorkoutRecord } from '@/lib/data/mappers'
+import { weekDays } from '@/lib/domain/calendar'
 import { liftLog, type LiftLog } from '@/lib/domain/chart'
 import type { Draft } from '@/lib/domain/draft'
 import { planHistory } from '@/lib/domain/progression'
@@ -37,13 +38,17 @@ export async function getInitialHistory() {
 export interface ProgressData {
   /** Enough workouts to plan the next one, also after the newest is edited or removed. */
   plan: WorkoutRecord[]
+  recentWeeks: WorkoutRecord[]
   /** Every session's main lift entries, for the charts. */
   lifts: LiftLog
 }
 
 export async function getProgress(): Promise<ProgressData> {
   const history = await getHistory()
+  // Include both weeks around the last session, even after a break from training.
+  const monday = history.length ? weekDays(history[0].day, -1)[0] : null
   return {
+    recentWeeks: monday ? history.filter(w => w.day >= monday) : [],
     plan: planHistory(history),
     lifts: liftLog(history),
   }

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History calendar styles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,#555)}
+main{max-width:1060px;margin:auto}
+h2{font:600 16px/1.4 var(--font-sans,system-ui);margin:0 0 4px}
+p{font:400 13px/1.45 var(--font-sans,system-ui);margin:0 0 12px}
+section+section{margin-top:28px}
+article{--lime:#cff008;--dim:#b0b0b0;--rule:#383838;--ink:#131313;--warn:#ffbb4d;background:var(--ink);color:#f5f5f5;border-radius:var(--radius,14px);padding:clamp(16px,3.3vw,32px);font:600 15px/1.3 Urbanist,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.arrows,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:20px;font-size:23px;letter-spacing:-.6px;font-weight:700}
+small,th{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;font-weight:600}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,52px);align-items:center}
+.month{min-width:0}
+.row{margin-bottom:12px;font-size:18px;letter-spacing:-.4px;font-weight:700}
+button{color:inherit;background:none;border:0;font:inherit;padding:0;cursor:pointer}
+button:focus-visible,button:hover{outline:2px solid currentColor;outline-offset:1px}
+.arrows{gap:4px}
+.arrows button{height:30px;width:30px;display:grid;place-items:center;border-radius:9px}
+svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:3px 0}
+.grid em,.rail em{font-size:12px;font-style:normal;color:var(--dim);font-weight:500;line-height:22px}
+.date{display:grid;place-items:center;width:100%;max-width:36px;height:34px;border-radius:11px;font-size:14px;color:#a6a6a6;position:relative;font-weight:500}
+button.date{color:var(--lime);font-weight:750;background:#cff00818}
+button.date[aria-pressed=true]{color:var(--ink);background:var(--lime)}
+footer{margin-top:14px;font-size:13px;font-weight:500;color:#ccc}
+footer span{display:flex;align-items:center;gap:7px}
+i{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+.summary{min-width:0}
+.meta{display:flex;align-items:center;gap:8px;color:#c6c6c6;font-size:14px;font-weight:600}
+h3{margin:7px 0 4px;font-size:32px;letter-spacing:-1px;line-height:1.1}
+.sub{font-size:14px;color:#c6c6c6;font-weight:500;margin-bottom:17px}
+.line{border-top:1px solid var(--rule);padding:11px 0;letter-spacing:-.2px}
+.line:last-child{padding-bottom:0}
+.line span{margin-right:auto}
+.line em{display:block;font:500 13px/1.35 Urbanist,Arial;color:#b9b9b9}
+.line strong{font-size:19px;letter-spacing:-.6px}
+.line strong span{font-size:13px;margin-left:3px;font-weight:500}
+.up{color:var(--lime)}
+.same{color:var(--warn)}
+.line b{width:20px;text-align:right;font-size:18px}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:22px;white-space:nowrap;font-size:14px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--rule)}
+th{border-color:#666}
+td:first-child,th:first-child{text-align:left;padding-left:9px}
+td:nth-child(2),th:nth-child(2){text-align:center}
+td:last-child,th:last-child{text-align:center}
+td{font-weight:600}
+td b,.meta b{display:inline-grid;place-items:center;background:#cff0081b;color:var(--lime);border-radius:6px;border:1px solid #cff0082b;width:24px;height:24px;font-size:13px}
+td em{font-style:normal;color:#888}
+td span{font-size:12px;margin-left:3px}
+.graphite .layout{background:#1c1c1c;border-radius:22px;padding:20px;gap:0}
+.graphite .month{padding-right:22px}
+.graphite .summary{border-left:1px solid var(--rule);padding-left:22px}
+.graphite .arrows button{background:#303030}
+.bright .month{background:var(--lime);color:var(--ink);padding:18px;border-radius:26px}
+.bright .date,.bright .grid em,.bright footer{color:#415008}
+.bright button.date{background:#13131320;color:#131313;border-radius:50%}
+.bright button.date[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.bright i{background:var(--ink)}
+.bright footer{border-top:1px solid #13131344;padding-top:12px;color:#252c07}
+.rail .row{margin-bottom:18px}
+.rail .row span{margin-right:auto;font-size:13px;letter-spacing:0;font-weight:500;color:#bbb}
+.rail .grid{grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.rail .date{display:flex;flex-direction:column;justify-content:center;gap:4px;height:64px;border-radius:15px;font-size:13px;background:transparent;padding-bottom:8px}
+.rail em{line-height:18px;font-size:11px}
+.rail button.date[aria-pressed=false]{color:#fff}
+.rail button.date:after{content:'';position:absolute;bottom:6px;background:var(--lime);width:5px;height:5px;border-radius:50%}
+.rail button.date[aria-pressed=true] em{color:var(--ink)}
+.rail button.date[aria-pressed=true]:after{background:var(--ink)}
+.rail tr.focus{background:#cff00810;box-shadow:inset 3px 0 var(--lime)}
+.rail tr.focus td:first-child{color:var(--lime)}
+.rail table{margin-top:10px}
+@media(max-width:660px){
+.layout{grid-template-columns:1fr}
+.graphite .month{padding:0}
+.graphite .summary{padding:18px 0 0;margin-top:16px;border:0;border-top:1px solid var(--rule)}
+.graphite .layout,.bright .month{padding:14px}
+.rail .grid{grid-template-columns:repeat(31,35px)}
+.rail .row span{display:none}
+td,th{padding:9px 2px;font-size:12px}
+th{font-size:10px}
+td span{display:none}
+td:first-child,th:first-child{padding-left:5px}
+td:last-child,th:last-child{display:none}
+.date{height:38px}
+}
+</style></head>
+<body><main>
+<section><h2>1 · Graphite panel</h2><p>The month and selected workout share one surface. Lime marks training days and the solid fill shows your selection.</p><article class="graphite"></article></section>
+<section><h2>2 · Home-style calendar</h2><p>The calendar takes the place of Home’s lime workout card. The session beside it uses the same layout as Last workout.</p><article class="bright"></article></section>
+<section><h2>3 · Compact date strip</h2><p>Keep more workouts in view. Pick a date to highlight its row in the log. On a phone, swipe across the month.</p><article class="rail"></article></section>
+</main>
+<script>
+const names=['Squat','Bench Press','Barbell Row','Overhead Press','Deadlift']
+const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const icons=['<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>','<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>']
+const months=[{name:'November',days:30,first:6,dates:[2,4,6,9,11,13,16,18,20,23,26],offset:0},{name:'December',days:31,first:1,dates:[2,4,7,9,11,14,16,18,21,23,28,30],offset:11},{name:'January',days:31,first:4,dates:[1,4,6,8,11,13,15,18,20,22,25,27,29],offset:23}]
+function session(m,d){
+ const n=m.offset+m.dates.indexOf(d)-22,a=n%2===0
+ const w=Math.floor(n/4)*2.5
+ return {type:a?'A':'B',kg:[102.5+w,a?47.5+w:0,a?52.5+w:0,a?0:35+w,a?0:115+2*w],day:weekdays[(m.first+d-1)%7]+', '+m.name.slice(0,3)+' '+d}
+}
+function summary(s){
+ return '<div class="summary" aria-live="polite"><div class="meta"><svg viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>'+s.day+'</div><h3>Workout '+s.type+'</h3><div class="sub">'+(s.type==='A'?'15 of 15':'10 of 11')+' sets completed</div>'+s.kg.map((kg,i)=>!kg?'':'<div class="line"><span>'+names[i]+'<em>'+(i===4?'1/1':i===0&&s.type==='B'?'4/5':'5/5')+' sets</em></span><strong>'+kg+'<span>kg</span></strong>'+(i===0?'<b class="same">−</b>':'<b class="up">↑</b>')+'</div>').join('')+'</div>'
+}
+function log(m,pick,rail){
+ const dates=m.dates.slice().reverse()
+ const start=rail?Math.max(0,Math.min(dates.indexOf(pick)-1,dates.length-5)):0
+ return '<table><thead><tr>'+['Date','Type','SQ','BP','BR','OP','DL','Acc'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+dates.slice(start,start+(rail?5:3)).map(d=>{
+ const s=session(m,d)
+ return '<tr class="'+(pick===d?'focus':'')+'"><td>'+m.name.slice(0,3)+' '+d+'</td><td><b>'+s.type+'</b></td>'+s.kg.map((kg,i)=>kg?'<td class="'+(i?'up':'same')+'">'+kg+'<span>'+(i?'↑':'−')+'</span></td>':'<td><em>–</em></td>').join('')+'<td>'+(d%3?'<em>–</em>':'<span class="up">+</span>')+'</td></tr>'
+ }).join('')+'</tbody></table>'
+}
+document.querySelectorAll('article').forEach((el,k)=>{
+ let idx=1,pick=30
+ const rail=k===2
+ function draw(){
+ const m=months[idx],title=m.name+(idx===2?' 2027':' 2026')
+ const row='<div class="row">'+title+(rail?'<span>· '+m.dates.length+' workouts</span>':'')+'<div class="arrows">'+icons.map((icon,i)=>'<button data-m="'+(i?1:-1)+'" aria-label="'+(i?'Next':'Previous')+' month" '+((i?idx===2:idx===0)?'disabled style="opacity:.25"':'')+'>'+icon+'</button>').join('')+'</div></div>'
+ let grid=rail?'':weekdays.map(x=>'<em>'+x+'</em>').join('')+'<span></span>'.repeat(m.first)
+ for(let d=1;d<=m.days;d++){
+ const day=weekdays[(m.first+d-1)%7]
+ const inner=(rail?'<em>'+day[0]+'</em>':'')+d
+ grid+=m.dates.includes(d)?'<button class="date" data-d="'+d+'" aria-pressed="'+(pick===d)+'" aria-label="'+session(m,d).day+', Workout '+session(m,d).type+'">'+inner+'</button>':'<span class="date">'+inner+'</span>'
+ }
+ const month='<div class="month">'+row+'<div class="grid">'+grid+'</div>'+(rail?'':'<footer><span><i></i>'+m.dates.length+' workouts logged</span></footer>')+'</div>'
+ el.innerHTML='<header>History<small>65 workouts</small></header>'+(rail?month:'<div class="layout">'+month+summary(session(m,pick))+'</div>')+log(m,pick,rail)
+ if(rail){const g=el.querySelector('.grid'),b=g.querySelector('[aria-pressed=true]');g.scrollLeft=b.getBoundingClientRect().left-g.getBoundingClientRect().left-g.clientWidth/2+18}
+ }
+ draw()
+ el.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.m){idx+=Number(b.dataset.m);pick=months[idx].dates.at(-1)}
+ else pick=Number(b.dataset.d)
+ draw()
+ el.querySelector(b.dataset.m?'[data-m="'+b.dataset.m+'"]':'[aria-pressed=true]').focus({preventScroll:true})
+ }
+})
+</script></body></html>

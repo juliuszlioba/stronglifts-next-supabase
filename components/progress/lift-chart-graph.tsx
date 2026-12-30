@@ -80,7 +80,7 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: Readonl
   const p = payload?.[0]?.payload
   if (!active || !p || p.ghost) return null
   return (
-    <div className="grid gap-0.5 rounded-lg bg-popover px-2.5 py-1.5 text-xs shadow-xl ring-1 ring-line-strong">
+    <div className="grid gap-0.5 rounded-lg bg-popover px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium">{tooltipDate(p.t)}</div>
       <div className="text-muted-foreground tabular-nums">
         <span className="text-foreground"><WeightFigure size="inline" weightKg={p.weightKg} /></span> · {p.setsDone}/{p.setsTotal} sets

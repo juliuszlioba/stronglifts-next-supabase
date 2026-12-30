@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { EmptyState } from '@/components/progress/empty-state'
 import { LiftCharts } from '@/components/progress/lift-charts'
 import { LastSessionCard } from '@/components/progress/last-session-card'
+import { WorkoutWeeks } from '@/components/progress/workout-calendar'
 import { NextWorkoutCard } from '@/components/progress/next-workout-card'
 import type { ProgressData } from '@/lib/data/queries'
 import { MAIN_LIFTS, type MainLiftId } from '@/lib/domain/catalog'
@@ -42,6 +43,7 @@ export function ProgressView({ progress, serverDraft }: { progress: ProgressData
         <NextWorkoutCard plan={plan} sync={sync} showStart={!welcome} />
         {last && <LastSessionCard workout={last} onChanged={onLastChanged} />}
       </div>
+      {last && <WorkoutWeeks key={last.id} workouts={progress.recentWeeks} />}
       {last && <LiftCharts lifts={lifts} latestDay={last.day} nextWeights={nextWeights} />}
     </div>
   )
