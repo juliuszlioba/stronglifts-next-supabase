@@ -4,19 +4,31 @@ import { createClient } from '@/lib/supabase/server'
 const base = 'https://personal.connectapi.garmin.com'
 let cached: { token: string; until: number } | undefined
 
-async function garmin(url: URL, key: string) {
-  const signal = AbortSignal.timeout(8000)
+class InvalidGarminKey extends Error {}
+
+async function accessToken(key: string, signal: AbortSignal) {
   if (!cached || cached.until <= Date.now()) {
     const response = await fetch(base + '/personalapitoken-service/personal-api/personal-api-key/token', {
       method: 'POST', headers: { Authorization: 'ApiKey ' + key }, cache: 'no-store', signal,
     })
+    if (response.status === 401 || response.status === 403) throw new InvalidGarminKey()
     if (!response.ok) throw new Error('Garmin authentication failed')
     cached = { token: (await response.text()).trim(), until: Date.now() + 23 * 3600000 }
   }
-  const response = await fetch(url, {
-    headers: { Authorization: 'Bearer ' + cached.token }, cache: 'no-store', signal,
+  return cached.token
+}
+
+async function garmin(url: URL, key: string) {
+  const signal = AbortSignal.timeout(8000)
+  const send = (token: string) => fetch(url, {
+    headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal,
   })
-  if (response.status === 401) cached = undefined
+  const token = await accessToken(key, signal)
+  let response = await send(token)
+  if (response.status === 401) {
+    if (cached?.token === token) cached = undefined
+    response = await send(await accessToken(key, signal))
+  }
   if (!response.ok) throw new Error('Garmin request failed')
   return response
 }
@@ -44,6 +56,14 @@ export async function POST(request: Request) {
   const { data: { user } } = await db.auth.getUser()
   if (!user?.email_confirmed_at || user.email?.toLowerCase() !== owner.toLowerCase()) return new Response(null, { status: 204 })
   const body = await request.json().catch(() => null)
+  if (body?.action === 'status') {
+    try {
+      await accessToken(key, AbortSignal.timeout(8000))
+      return Response.json({ invalidKey: false })
+    } catch (error) {
+      return Response.json({ invalidKey: error instanceof InvalidGarminKey, unavailable: true })
+    }
+  }
   if (typeof body?.id !== 'string') return new Response(null, { status: 400 })
   const { data: workout, error } = await db.from('workouts').select('day, garmin_activity_id')
     .eq('id', body.id).eq('user_id', user.id).single()
@@ -60,7 +80,8 @@ export async function POST(request: Request) {
       if (photo && new URL(photo).origin === 'https://garmin-connect-prod.s3.amazonaws.com') {
         return Response.json({ link: current, photo }, { headers: { 'Cache-Control': 'private, no-store' } })
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof InvalidGarminKey) return Response.json({ link: current, invalidKey: true })
       // Photos are optional and should never interrupt the summary.
     }
     return new Response(null, { status: 204 })
@@ -71,8 +92,8 @@ export async function POST(request: Request) {
   if (body.action !== 'unlink') {
     try {
       activities = await search(workout.day, key)
-    } catch {
-      return Response.json({ link: current, unavailable: true })
+    } catch (error) {
+      return Response.json({ link: current, unavailable: true, invalidKey: error instanceof InvalidGarminKey })
     }
   }
   if (body.action === 'list') return Response.json({ link: current, activities })

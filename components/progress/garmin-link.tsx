@@ -4,31 +4,13 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import Image from 'next/image'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { Activity } from '@/lib/domain/garmin'
-
-type Result = {
-  link: string | null
-  photo?: string
-  activities?: Activity[]
-  unavailable?: boolean
-  conflict?: boolean
-}
-
-async function request(id: string, action: string, activity?: string): Promise<Result | null> {
-  const response = await fetch('/api/garmin', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, action, activity }),
-  })
-  if (response.status === 204) return null
-  if (!response.ok) throw new Error('Garmin request failed')
-  return response.json()
-}
+import { requestGarmin, type Result } from '@/lib/data/garmin'
 
 function GarminPhoto({ id, activity }: { id: string; activity: string }) {
   const [photo, setPhoto] = useState<string>()
   useEffect(() => {
     let active = true
-    request(id, 'photo', activity).then(data => {
+    requestGarmin({ id, action: 'photo', activity }).then(data => {
       if (active && data?.photo) setPhoto(data.photo)
     }).catch(() => {}) // Keep the summary usable offline.
     return () => { active = false }
@@ -51,7 +33,7 @@ export function GarminLink({ id, onLinkChange }: { id: string; onLinkChange?: (l
 
   useEffect(() => {
     let active = true
-    request(id, 'auto').then(data => {
+    requestGarmin({ id, action: 'auto' }).then(data => {
       if (!active) return
       setResult(data)
       if (data?.link != null) reportMatch(data.link)
@@ -63,7 +45,7 @@ export function GarminLink({ id, onLinkChange }: { id: string; onLinkChange?: (l
     setBusy(true)
     setFailed(false)
     try {
-      const data = await request(id, action, activity)
+      const data = await requestGarmin({ id, action, activity })
       setResult(data)
       if (data?.link != null) onLinkChange?.(data.link)
     } catch {

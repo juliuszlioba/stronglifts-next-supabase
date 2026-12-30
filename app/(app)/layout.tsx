@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { GarminWarning } from '@/components/garmin-warning'
 import { AppHeader, HeaderSkeleton } from '@/components/app-header'
 import { getServerDraft } from '@/lib/data/queries'
 
@@ -14,6 +15,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
         <Header />
       </Suspense>
       <main className="pt-4 pb-8 sm:pt-6">
+        <GarminWarning />
         {children}
       </main>
     </>

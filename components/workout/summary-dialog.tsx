@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { DecisionPicker, SetRings } from '@/components/session-rows'
+import { requestGarmin } from '@/lib/data/garmin'
 import { saveWorkout, workoutExists } from '@/lib/data/mutations'
 import { ASSISTANCE, MAIN_LIFTS } from '@/lib/domain/catalog'
 import { summaryItems, toLocalDay, toSavePayload, type Draft, type DraftAction } from '@/lib/domain/draft'
@@ -81,10 +82,7 @@ export function SummaryDialog({
   }
 
   function finish(id: string) {
-    void fetch('/api/garmin', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, action: 'auto' }), keepalive: true,
-    }).catch(() => {}) // Opening the summary retries after a late sync or network failure.
+    void requestGarmin({ id, action: 'auto' }, true).catch(() => {}) // Opening the summary retries after a late sync or network failure.
     // cacheComponents keeps this page alive (hidden) after navigating: reset everything so the
     // next visit starts with a closed, usable dialog.
     onSaved()
