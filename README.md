@@ -109,7 +109,7 @@ Local development and automated tests work without a Resend account. Only [live 
    pnpm dev
    ```
 
-4. Open <http://localhost:3000> and sign in with `me@example.com` / `password`. This account exists only in the local seed.
+4. Open <http://localhost:3000> and sign in with `julius.zlioba@gmail.com` / `password`. This account exists only in the local seed.
 
 ### Scripts
 
@@ -254,3 +254,9 @@ docs/screenshots/   README images
 ## AI-assisted development
 
 Big part of this project were rebuilt with the help of AI coding assistants, used through the [T3 Code](https://t3.codes/) app (running Claude models). AI was used to implement features, refactor code and review changes. Every change was reviewed, tested and approved by the author before being committed. Commits produced with AI help are marked with a `Co-Authored-By` trailer.
+
+## Garmin Connect
+
+Set server-only environment variables `GARMIN_CONNECT_API_KEY` and `GARMIN_USER_EMAIL` in local and deployed environments. Use the confirmed Supabase sign-in email of the owner of the [Garmin Personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api/). Apply the Garmin migration before enabling the integration. Restart or redeploy after changing variables.
+
+Saving any A, B or C workout links a single Garmin strength training activity on the same local date. Opening a workout summary retries pending matches, including older workouts. Use **History → Workout summary** to refresh after a watch sync, select another activity from that day, or edit and unlink. Unlinking stops automatic matching for that workout. Only the activity ID is saved. Garmin failures do not block workout saves.

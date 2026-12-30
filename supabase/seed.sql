@@ -6,7 +6,7 @@ insert into auth.users (
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
   confirmation_token, recovery_token, email_change, email_change_token_new
 ) values (
-  '00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'me@example.com',
+  '00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'julius.zlioba@gmail.com',
   extensions.crypt('password', extensions.gen_salt('bf')), now(),
   '{"provider":"email","providers":["email"]}', '{}', now(), now(),
   '', '', '', ''
@@ -16,7 +16,7 @@ insert into auth.identities (
   id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at
 ) values (
   gen_random_uuid(), '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'email',
-  jsonb_build_object('sub', '00000000-0000-4000-8000-000000000001', 'email', 'me@example.com', 'email_verified', true), now(), now(), now()
+  jsonb_build_object('sub', '00000000-0000-4000-8000-000000000001', 'email', 'julius.zlioba@gmail.com', 'email_verified', true), now(), now(), now()
 );
 
 insert into public.workouts (id, user_id, day, workout_type, created_at) values

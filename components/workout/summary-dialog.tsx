@@ -69,7 +69,7 @@ export function SummaryDialog({
     } catch (error) {
       // The RPC may have committed with its response lost: if the workout exists, it saved.
       const saved = await workoutExists(payload.p_id).catch(() => false)
-      if (saved) return finish()
+      if (saved) return finish(payload.p_id)
       endSave()
       console.error('save_workout failed', error)
       setError("Couldn't save — try again")
@@ -77,10 +77,14 @@ export function SummaryDialog({
       setSaving(false)
       return
     }
-    finish()
+    finish(payload.p_id)
   }
 
-  function finish() {
+  function finish(id: string) {
+    void fetch('/api/garmin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, action: 'auto' }), keepalive: true,
+    }).catch(() => {}) // Opening the summary retries after a late sync or network failure.
     // cacheComponents keeps this page alive (hidden) after navigating: reset everything so the
     // next visit starts with a closed, usable dialog.
     onSaved()

@@ -1,5 +1,6 @@
 'use client'
 
+import { GarminLink } from './garmin-link'
 import { DECISION_LABEL, DECISION_TEXT_CLASS, DecisionIcon } from '@/components/decision'
 import { WeightFigure } from '@/components/weight/weight-figure'
 import { workoutDescription } from '@/components/progress/format'
@@ -63,6 +64,7 @@ export function SessionDialog({
             </ul>
           </>
         )}
+        {open && <GarminLink key={workout.id} id={workout.id} />}
       </DialogContent>
     </Dialog>
   )

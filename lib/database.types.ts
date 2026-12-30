@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"workouts": {
                   Row: {
-                    "created_at": string,"day": string,"id": string,"user_id": string,"workout_type": string
+                    "garmin_activity_id": string | null,"created_at": string,"day": string,"id": string,"user_id": string,"workout_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"day": string,"id": string,"user_id"?: string,"workout_type": string
+                    "garmin_activity_id"?: string | null,"created_at"?: string,"day": string,"id": string,"user_id"?: string,"workout_type": string
                   }
                   Update: {
-                    "created_at"?: string,"day"?: string,"id"?: string,"user_id"?: string,"workout_type"?: string
+                    "garmin_activity_id"?: string | null,"created_at"?: string,"day"?: string,"id"?: string,"user_id"?: string,"workout_type"?: string
                   }
                   Relationships: [
                     
