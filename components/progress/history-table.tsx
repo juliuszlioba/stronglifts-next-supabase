@@ -56,16 +56,17 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
 
   return (
     // Not a named section: the table's scroll container below is the region named "History".
-    <section id="history" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-3">
+    <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+        <h1 id={titleId} className="text-xl font-semibold tracking-tight">
           History
-        </h2>
+        </h1>
         <span className="eyebrow">{total} {total === 1 ? 'workout' : 'workouts'}</span>
       </div>
-      {/* The Table component scrolls sideways inside its wrapper, so the page never does; the
-          wrapper is focusable so keyboard users can scroll it too. */}
-      <div className="flex flex-col gap-4">
+      {total === 0 ? (
+        <p className="text-sm text-muted-foreground">Your workouts will appear here after you save them.</p>
+      ) : (
+        <div className="flex flex-col gap-4">
           <Table className="tabular-nums" regionLabelledBy={titleId}>
             <TableHeader>
               <TableRow className="border-line-strong hover:bg-transparent">
@@ -148,7 +149,8 @@ export function HistoryTable({ recent, total }: { recent: WorkoutRecord[]; total
               Load more
             </Button>
           )}
-      </div>
+        </div>
+      )}
       {selected && <SessionDialog workout={selected} open={open} onOpenChange={setOpen} />}
     </section>
   )

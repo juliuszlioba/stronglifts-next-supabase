@@ -55,7 +55,7 @@ export function LiftCharts({
           No data in this range
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2">
           {cards.map(({ lift, points }) => (
             <LiftChartCard
               key={lift.id}
@@ -72,7 +72,7 @@ export function LiftCharts({
   )
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-5">
+    <section aria-labelledby={titleId} className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 sm:px-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 id={titleId} className="mr-auto text-xl font-semibold tracking-tight">
           Lifts

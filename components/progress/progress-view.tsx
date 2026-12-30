@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react'
 import { EmptyState } from '@/components/progress/empty-state'
-import { HistoryTable } from '@/components/progress/history-table'
 import { LiftCharts } from '@/components/progress/lift-charts'
 import { LastSessionCard } from '@/components/progress/last-session-card'
 import { NextWorkoutCard } from '@/components/progress/next-workout-card'
@@ -14,10 +13,10 @@ import type { WorkoutRecord } from '@/lib/domain/types'
 import { useDraftSync } from '@/lib/draft/use-draft-sync'
 
 export function ProgressView({ progress, serverDraft }: { progress: ProgressData; serverDraft: Draft | null }) {
-  const { recent, total, lifts, plan: planHistory } = progress
+  const { lifts, plan: planHistory } = progress
   const plan = useMemo(() => computePlan(planHistory), [planHistory])
   const sync = useDraftSync({ serverDraft, plan })
-  const last = recent[0]
+  const last = planHistory[0]
   const welcome = !last && !isInProgress(sync.draft)
   // Same source as the Next card, so "next {w}kg" always matches it.
   // Editing or deleting the last workout changes the plan: a pending draft follows it, except for
@@ -38,13 +37,12 @@ export function ProgressView({ progress, serverDraft }: { progress: ProgressData
         DOM order is the phone order: Next stacks first. With no history the welcome card
         comes above Next on a phone and takes the Last workout slot on desktop.
       */}
-      <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-2 lg:gap-10">
         {welcome && <EmptyState />}
         <NextWorkoutCard plan={plan} sync={sync} showStart={!welcome} />
         {last && <LastSessionCard workout={last} onChanged={onLastChanged} />}
       </div>
       {last && <LiftCharts lifts={lifts} latestDay={last.day} nextWeights={nextWeights} />}
-      {last && <HistoryTable recent={recent} total={total} />}
     </div>
   )
 }

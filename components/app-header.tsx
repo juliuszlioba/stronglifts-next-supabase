@@ -38,7 +38,6 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
   const router = useRouter()
   const pathname = usePathname()
   const inProgress = draft !== null && isInProgress(draft)
-  const onProgress = pathname === '/'
 
   async function signOut() {
     await createClient().auth.signOut()
@@ -50,20 +49,27 @@ export function AppHeader({ draftPromise }: { draftPromise: Promise<Draft | null
     <header className="bg-background/80 backdrop-blur">
       <div className={BAR}>
         <Logo />
-        <Link
-          href="/"
-          aria-current={onProgress ? 'page' : undefined}
-          className={cn(
-            buttonVariants({ variant: 'ghost' }),
-            'text-muted-foreground hover:bg-transparent aria-[current=page]:text-foreground',
-            "aria-[current=page]:after:size-1 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary aria-[current=page]:after:content-['']",
-          )}
-        >
-          Progress
-        </Link>
+        {[
+          { href: '/', label: 'Progress' },
+          { href: '/history', label: 'History' },
+        ].map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? 'page' : undefined}
+            className={cn(
+              buttonVariants({ variant: 'ghost' }),
+              'max-sm:px-1.5 text-muted-foreground hover:bg-transparent aria-[current=page]:text-foreground',
+              "aria-[current=page]:after:size-1 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary aria-[current=page]:after:content-['']",
+              href === '/' && 'max-[360px]:hidden',
+            )}
+          >
+            {label}
+          </Link>
+        ))}
         <Link href="/workout" className={cn(buttonVariants(), 'ml-1.5 px-3.5')}>
           {inProgress ? (
-            <span>Continue<span className="max-[360px]:sr-only"> workout</span></span>
+            <span>Continue<span className="max-[440px]:sr-only"> workout</span></span>
           ) : 'Workout'}
         </Link>
         <Button
@@ -86,7 +92,8 @@ export function HeaderSkeleton() {
     <header className="bg-background/80 backdrop-blur">
       <div className={BAR}>
         <Logo />
-        <Skeleton aria-hidden className="mx-2.5 h-3.5 w-16" />
+        <Skeleton aria-hidden className="mx-1.5 h-3.5 w-14 max-[360px]:hidden" />
+        <Skeleton aria-hidden className="mx-1.5 h-3.5 w-12" />
         <Skeleton aria-hidden className="ml-1.5 h-9 w-22 bg-primary/20 pointer-coarse:h-11" />
         <Skeleton aria-hidden className="mx-2.5 size-4 pointer-coarse:mx-3.5" />
       </div>

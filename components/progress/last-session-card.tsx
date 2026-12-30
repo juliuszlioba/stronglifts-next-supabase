@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { History, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -125,12 +126,12 @@ export function LastSessionCard({
       </ul>
       {assistance && <p className="pt-1 text-sm text-muted-foreground">{assistance}</p>}
       <div className="mt-auto pt-4">
-        <a
-          href="#history"
+        <Link
+          href="/history"
           className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full')}
         >
           View history
-        </a>
+        </Link>
       </div>
 
       {/* Mounted only while open, so each edit starts from the saved record. */}

@@ -24,13 +24,14 @@ test('save full workout updates progress', async ({ page }) => {
   await dlg.getByRole('button', { name: 'Save workout' }).dblclick() // Review Focus 2
   await expect(page.getByText('Workout saved')).toBeVisible()
   await expect(page).toHaveURL('/')
+  await expect(page.getByRole('region', { name: /Last workout/ })).toContainText('Workout A')
+  await expect(page.getByRole('region', { name: /Up next/ })).toContainText('Workout B')
+  await expect(page.getByRole('button', { name: 'Squat 105 kg' })).toBeVisible()
+  await page.getByRole('link', { name: 'View history' }).click()
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(21)
   const more = page.getByRole('button', { name: 'Load more' })
   while (await more.count()) await more.click()
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(66) // header + 65: exactly one new session
-  await expect(page.getByRole('region', { name: /Last workout/ })).toContainText('Workout A')
-  await expect(page.getByRole('region', { name: /Up next/ })).toContainText('Workout B')
-  await expect(page.getByRole('button', { name: 'Squat 105 kg' })).toBeVisible()
 })
 
 test('failed save keeps state', async ({ page }) => {
@@ -80,6 +81,7 @@ test('a second workout without a reload saves a second session', async ({ page }
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('region', { name: /Last workout/ })).toContainText('Workout B')
 
+  await page.getByRole('link', { name: 'View history' }).click()
   const more = page.getByRole('button', { name: 'Load more' })
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(21)
   while (await more.count()) await more.click()

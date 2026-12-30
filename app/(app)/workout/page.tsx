@@ -64,8 +64,10 @@ function WorkoutSkeleton() {
 
 export default function WorkoutPage() {
   return (
-    <Suspense fallback={<WorkoutSkeleton />}>
-      <Workout />
-    </Suspense>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <Suspense fallback={<WorkoutSkeleton />}>
+        <Workout />
+      </Suspense>
+    </div>
   )
 }

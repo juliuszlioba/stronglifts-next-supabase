@@ -14,7 +14,10 @@ test('next card shows plan from history', async ({ page }) => {
   await expect(last).toContainText('9 of 11 sets completed')
   await expect(last).toContainText('4/5 sets')
   await expect(last).toContainText('0/1 sets')
+  await expect(page.getByRole('heading', { name: 'Lifts' })).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
   await last.getByRole('link', { name: 'View history' }).click()
+  await expect(page).toHaveURL('/history')
   await expect(page.getByRole('heading', { name: 'History' })).toBeInViewport()
 })
 

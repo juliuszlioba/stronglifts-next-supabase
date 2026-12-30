@@ -8,6 +8,7 @@ import { WeightFigure } from '@/components/weight/weight-figure'
 import { DialogTitle } from '@/components/ui/dialog'
 import type { MainLift } from '@/lib/domain/catalog'
 import type { LiftPoint } from '@/lib/domain/chart'
+import { cn } from '@/lib/utils'
 
 // recharts is the largest library on the page and the graph is decoration under numbers that are
 // already server-rendered, so it loads after the page, in the browser only. The placeholder has
@@ -18,7 +19,7 @@ const Graph = dynamic(() => import('@/components/progress/lift-chart-graph'), {
 })
 
 function GraphPlaceholder() {
-  return <div className="h-[120px] w-full" />
+  return <div className="h-36 w-full" />
 }
 
 /** How the next session's weight differs from the last one: "+2.5 kg", "−5 kg", "same weight". */
@@ -58,7 +59,11 @@ export function LiftChartCard({
       aria-labelledby={titleId}
       data-expanded={expanded || undefined}
       onClick={expanded ? undefined : onToggle}
-      className={`group flex min-w-0 flex-col gap-1 ${onToggle && !expanded ? 'cursor-pointer' : ''}`}
+      className={cn(
+        'group flex min-w-0 flex-col gap-1',
+        !expanded && lift.id === 'squat' && 'sm:col-span-full',
+        onToggle && !expanded && 'cursor-pointer',
+      )}
     >
       {/* No card: the text sits on the page and the graph runs the full width of its column. */}
       {expanded ? (

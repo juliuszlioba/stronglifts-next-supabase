@@ -8,7 +8,7 @@ import { xDomain, yAxis, type LiftPoint } from '@/lib/domain/chart'
 
 // The recharts half of a lift card. It is loaded on its own, in the browser only (see
 // lift-chart-card.tsx), so recharts stays out of the page's first JavaScript.
-// Keep the compact height (h-[120px]) in step with the card's placeholder.
+// Keep the compact height in step with the card's placeholder.
 
 const chartConfig = { weightKg: { label: 'Weight', color: 'var(--primary)' } } satisfies ChartConfig
 const DROP_COLOR = 'var(--danger)'
@@ -106,7 +106,7 @@ export default function LiftChartGraph({ points, expanded = false }: { points: L
   return (
     <ChartContainer
       config={chartConfig}
-      className={`aspect-auto w-full [&_.recharts-surface]:overflow-visible ${expanded ? 'h-64 sm:h-80' : 'h-[120px]'}`}
+      className={`aspect-auto w-full [&_.recharts-surface]:overflow-visible ${expanded ? 'h-64 sm:h-80' : 'h-36'}`}
     >
       <AreaChart data={data} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <defs>

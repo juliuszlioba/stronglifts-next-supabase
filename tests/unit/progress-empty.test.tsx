@@ -25,7 +25,7 @@ afterEach(() => {
 // Review Focus 5: a brand-new account.
 test('empty history shows welcome and 20 kg plan', () => {
   const empty = liftLog([])
-  render(<ProgressView progress={{ recent: [], total: 0, plan: [], lifts: empty }} serverDraft={null} />)
+  render(<ProgressView progress={{ plan: [], lifts: empty }} serverDraft={null} />)
   expect(screen.getByRole('link', { name: 'Start workout A' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Squat 20 kg' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Bench Press 20 kg' })).toBeVisible()

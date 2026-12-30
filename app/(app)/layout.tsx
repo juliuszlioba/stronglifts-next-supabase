@@ -13,7 +13,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       <Suspense fallback={<HeaderSkeleton />}>
         <Header />
       </Suspense>
-      <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-8 sm:px-6 sm:pt-6">{children}</main>
+      <main className="pt-4 pb-8 sm:pt-6">
+        {children}
+      </main>
     </>
   )
 }

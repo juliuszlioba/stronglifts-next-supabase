@@ -51,7 +51,9 @@ test('deleting the last workout plans from the one before, keeping hand-set weig
   await page.evaluate(() => localStorage.clear()) // prove the rebased draft reached the server
   await page.reload()
   await expect(page.getByRole('region', { name: /Up next/ })).toContainText('Workout B')
+  await page.getByRole('link', { name: 'View history' }).click()
   const more = page.getByRole('button', { name: 'Load more' })
+  await expect(more).toBeVisible()
   while (await more.count()) await more.click()
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(64) // header + 63
 })

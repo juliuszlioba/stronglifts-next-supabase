@@ -57,23 +57,23 @@ function SessionSkeleton({ next = false }: { next?: boolean }) {
 function ProgressSkeleton() {
   return (
     <div className="flex flex-col gap-12" aria-hidden>
-      <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-2 lg:gap-10">
         <SessionSkeleton next />
         <SessionSkeleton />
       </div>
-      <div className="flex flex-col gap-5">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="mr-auto text-xl font-semibold tracking-tight">Lifts</span>
           <Skeleton className="h-3 w-22" />
           <Skeleton className="h-9 w-36 rounded-[10px] pointer-coarse:h-[50px]" />
         </div>
-        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2">
           {MAIN_LIFTS.map(lift => (
-            <div key={lift.id} className="flex flex-col gap-1">
+            <div key={lift.id} className={cn('flex flex-col gap-1', lift.id === 'squat' && 'sm:col-span-full')}>
               <span className="text-sm font-medium text-muted-foreground">{lift.name}</span>
               <Skeleton className="h-7.5 w-20" />
               <Skeleton className="mt-1 h-4 w-2/3" />
-              <Skeleton className="mt-3 h-[120px] bg-card" />
+              <Skeleton className="mt-3 h-36 bg-card" />
             </div>
           ))}
         </div>

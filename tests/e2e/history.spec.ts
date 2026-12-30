@@ -5,6 +5,9 @@ test('session details and workout controls fit a 320 px phone', async ({ page })
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto('/login')
   await submitLogin(page)
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await expect(page.getByRole('table')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByRole('table').getByRole('button', { name: 'Nov 26' }).click()
   const dialog = page.getByRole('dialog', { name: 'Workout summary' })
   await expect(dialog.getByText('Overhead Press')).toBeVisible()
@@ -26,6 +29,9 @@ test('session details and workout controls fit a 320 px phone', async ({ page })
 
 test('history paginates and opens a session', async ({ page }) => {
   await signIn(page)
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await expect(page).toHaveURL('/history')
+  await expect(page.getByRole('heading', { name: 'Lifts' })).toHaveCount(0)
   const table = page.getByRole('table')
   const loadMore = page.getByRole('button', { name: 'Load more' })
   await expect(table.getByRole('row')).toHaveCount(21) // header + 20
@@ -47,6 +53,7 @@ test('history paginates and opens a session', async ({ page }) => {
 test('the page never scrolls sideways on a 390 px phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page)
+  await page.goto('/history')
   await expect(page.getByRole('table')).toBeVisible()
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
